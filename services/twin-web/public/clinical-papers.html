@@ -1,0 +1,560 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>임상 알고리즘 검증 논문집 · Medical Digital Twin</title><style>
+:root{--bg:#f6f7f9;--surface:#fff;--ink:#19222e;--ink2:#48545f;--ink3:#6c7783;--border:#e3e7eb;
+--border-strong:#cfd6dc;--accent:#0d7a84;--accent-strong:#0a5d66;--code-bg:#f0f3f4;--sidebar:#eef1f3;}
+@media (prefers-color-scheme:dark){:root{--bg:#11151a;--surface:#181d24;--ink:#e7ebee;--ink2:#a9b3bc;
+--ink3:#7d8790;--border:#28303a;--border-strong:#374250;--accent:#4dc2cd;--accent-strong:#7ad6df;
+--code-bg:#1e2530;--sidebar:#151a20;}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.72;-webkit-font-smoothing:antialiased;
+font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Segoe UI",Roboto,sans-serif;}
+.toolbar{position:fixed;top:14px;right:16px;z-index:50;display:flex;gap:8px;}
+.toolbar button{font:inherit;font-size:13px;font-weight:650;cursor:pointer;border:1px solid var(--accent);
+background:var(--accent);color:#fff;padding:8px 14px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.18);}
+.toolbar button:hover{background:var(--accent-strong);border-color:var(--accent-strong);}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:270px 1fr;}
+aside{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;background:var(--sidebar);
+border-right:1px solid var(--border);padding:26px 18px 60px;}
+aside .brand{font-weight:700;font-size:15px;letter-spacing:-.01em;color:var(--ink);margin:0 0 4px;}
+aside .brand small{display:block;font-weight:500;font-size:11.5px;color:var(--ink3);letter-spacing:.02em;margin-top:3px;}
+.toc{list-style:none;margin:18px 0 0;padding:0;font-size:13px;}
+.toc .toc-sec{margin:0 0 12px;}
+.toc .toc-sec>a{display:block;font-weight:650;color:var(--ink);text-decoration:none;padding:3px 0;letter-spacing:-.01em;}
+.toc .toc-sec>a:hover{color:var(--accent);}
+.toc ul{list-style:none;margin:2px 0 0;padding:0 0 0 10px;border-left:1px solid var(--border-strong);}
+.toc ul li a{display:block;color:var(--ink2);text-decoration:none;padding:2.5px 0;font-size:12.5px;line-height:1.45;}
+.toc ul li a:hover{color:var(--accent);}
+main{padding:0 46px 120px;min-width:0;}
+header.top{padding:44px 0 22px;border-bottom:2px solid var(--ink);margin-bottom:8px;}
+header.top h1{font-size:29px;line-height:1.22;margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance;}
+header.top .sub{color:var(--ink2);font-size:14.5px;margin:0;}
+.banner{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--accent) 9%,var(--surface));
+border:1px solid color-mix(in srgb,var(--accent) 30%,var(--border));border-left:3px solid var(--accent);
+border-radius:8px;padding:11px 14px;margin:20px 0 6px;font-size:13px;color:var(--ink2);}
+.banner b{color:var(--ink);}
+section.paper{padding:30px 0 6px;border-bottom:1px solid var(--border);}
+h2.paper-title{font-size:22px;margin:26px 0 6px;padding-top:12px;letter-spacing:-.02em;line-height:1.28;color:var(--ink);text-wrap:balance;}
+h3.item-title{font-size:17.5px;margin:34px 0 4px;letter-spacing:-.01em;color:var(--ink);padding-bottom:6px;border-bottom:1px solid var(--border);}
+h4.sub,h5.sub{font-size:12.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--accent-strong);margin:20px 0 2px;font-weight:700;}
+p{margin:9px 0;color:var(--ink);}
+p.note-em{color:var(--ink3);font-style:italic;font-size:13.5px;border-top:1px solid var(--border);padding-top:12px;margin-top:20px;}
+.doc-ref{color:var(--ink2);border-bottom:1px dotted var(--border-strong);}
+a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
+strong{font-weight:680;color:var(--ink);}
+code{font-family:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;font-size:.9em;background:var(--code-bg);padding:1.5px 5px;border-radius:4px;color:var(--ink);}
+pre.formula{background:var(--code-bg);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:14px 16px;overflow-x:auto;margin:14px 0;}
+pre.formula code{background:none;padding:0;font-size:13.5px;line-height:1.6;white-space:pre;color:var(--ink);}
+ul,ol{margin:9px 0;padding-left:22px;}li{margin:4px 0;}
+blockquote{margin:14px 0;padding:10px 16px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--border-strong);border-radius:6px;color:var(--ink2);font-size:13.5px;line-height:1.6;}
+blockquote strong{color:var(--ink);}
+hr{border:none;border-top:1px solid var(--border);margin:22px 0;}
+section.paper>hr:last-of-type{display:none;}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--border);border-radius:8px;}
+table{border-collapse:collapse;width:100%;font-size:13.5px;}
+thead th{background:var(--sidebar);color:var(--ink);text-align:left;font-weight:670;padding:9px 12px;border-bottom:1.5px solid var(--border-strong);white-space:nowrap;letter-spacing:-.01em;}
+tbody td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--ink);vertical-align:top;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--sidebar) 45%,transparent);}
+@media (max-width:860px){.wrap{grid-template-columns:1fr;}aside{position:static;height:auto;border-right:none;border-bottom:1px solid var(--border);}main{padding:0 20px 80px;}header.top h1{font-size:24px;}.toolbar{position:static;justify-content:flex-end;padding:10px 16px 0;}}
+@media print{.toolbar,aside{display:none;}.wrap{display:block;max-width:none;}main{padding:0;}
+body{font-size:11pt;background:#fff;color:#000;}header.top{border-color:#000;}
+section.paper{border-bottom:none;}h2.paper-title{page-break-before:always;page-break-after:avoid;}
+section#sec-00-index h2.paper-title:first-of-type{page-break-before:avoid;}
+h3.item-title,h4.sub{page-break-after:avoid;}pre.formula,.tbl-wrap,table,blockquote{page-break-inside:avoid;}
+a{color:#000;text-decoration:none;}.banner{border:1px solid #000;background:#fff;}}
+</style></head><body><div class="toolbar"><button onclick="window.print()" title="브라우저 인쇄에서 'PDF로 저장' 선택">📄 PDF로 저장 · 인쇄</button></div>
+<div class="wrap">
+<aside>
+  <div class="brand">임상 알고리즘 검증 논문집<small>Medical Digital Twin · 의료진 검토용</small></div>
+  <ul class='toc'><li class="toc-sec"><a href="#h1">임상 알고리즘 검증 논문집 — 의료진 검토용</a><ul><li><a href="#h2">목차</a></li><li><a href="#h3">개론 논문 — 메디컬 디지털 트윈의 구성과 임상 결정지원 원리</a></li></ul></li><li class="toc-sec"><a href="#h14">논문 1 — 심혈관 위험 (ASCVD 10년) 다모델 패널</a><ul><li><a href="#h15">1.1 K-CVD — 한국인 심혈관질환 위험예측 (preferred)</a></li><li><a href="#h24">1.2 AHA PREVENT (2023)</a></li><li><a href="#h33">1.3 SCORE2 Asia-Pacific (범아시아·2021)</a></li><li><a href="#h41">1.4 ASCVD-PCE (Pooled Cohort Equations·2013) — 레거시</a></li><li><a href="#h48">1.5 UKPDS 56 (당뇨 CHD 10년)</a></li><li><a href="#h53">1.6 종합 위험지수 (트윈 합성 · 참고용 · 비공표)</a></li></ul></li><li class="toc-sec"><a href="#h60">논문 2 — 신장 (CKD · AKI)</a><ul><li><a href="#h61">2.1 CKD-EPI 2021 — 추정사구체여과율(eGFR)</a></li><li><a href="#h70">2.2 KDIGO CKD 위험범주 (eGFR × 알부민뇨)</a></li><li><a href="#h77">2.3 KDIGO AKI 병기 (급성신손상)</a></li></ul></li><li class="toc-sec"><a href="#h86">논문 3 — 심방세동 항응고 결정지원</a><ul><li><a href="#h87">3.1 CHA₂DS₂-VASc — 뇌졸중 위험</a></li><li><a href="#h96">3.2 HAS-BLED — 출혈 위험</a></li></ul></li><li class="toc-sec"><a href="#h103">논문 4 — 정맥혈전색전(VTE) 예방·진단</a><ul><li><a href="#h104">4.1 Padua Prediction Score — 내과 입원 VTE 예방</a></li><li><a href="#h111">4.2 Caprini RAM 2005 — 외과 VTE 예방</a></li><li><a href="#h120">4.3 Wells PE — 폐색전 사전확률</a></li><li><a href="#h126">4.4 Wells DVT — 심부정맥혈전 사전확률</a></li><li><a href="#h132">4.5 PESI · sPESI — 확진 폐색전 30일 사망 위험</a></li><li><a href="#h139">4.6 급성 PE 임상분류 Category A–E — 2026 AHA/ACC</a></li></ul></li><li class="toc-sec"><a href="#h145">논문 5 — 입원 조기경보 · 섬망</a><ul><li><a href="#h146">5.1 NEWS2 — 국가 조기경보점수 2</a></li><li><a href="#h154">5.2 AWOL — 섬망 위험(입원 시점)</a></li></ul></li><li class="toc-sec"><a href="#h160">논문 6 — 간질환 (섬유화 선별 · 중증도 · 등급)</a><ul><li><a href="#h161">6.1 FIB-4 — 간섬유화 지수</a></li><li><a href="#h169">6.2 APRI — AST-혈소판 비 지수</a></li><li><a href="#h176">6.3 MELD 3.0 — 말기 간질환 (2021 · 현 UNOS 표준, primary)</a></li><li><a href="#h184">6.4 MELD-Na — 말기 간질환 (2016 OPTN, 레거시·참고)</a></li><li><a href="#h191">6.5 Child-Pugh — 간경변 중증도 등급</a></li></ul></li><li class="toc-sec"><a href="#h199">논문 7 — 폐렴 중증도</a><ul><li><a href="#h200">7.1 CURB-65 — 지역사회획득폐렴(CAP) 중증도</a></li></ul></li><li class="toc-sec"><a href="#h208">논문 8 — 소화기 출혈</a><ul><li><a href="#h209">8.1 Glasgow-Blatchford Score (GBS) — 상부위장관 출혈 위험</a></li></ul></li><li class="toc-sec"><a href="#h216">논문 9 — 급성 췌장염</a><ul><li><a href="#h217">9.1 BISAP — 급성 췌장염 조기 사망위험</a></li></ul></li></ul>
+</aside>
+<main>
+  <header class="top">
+    <h1>임상 알고리즘 검증 논문집</h1>
+    <p class="sub">메디컬 디지털 트윈이 산출하는 위험 점수·모델과 트윈 구성 — 초록·배경·방법(수식)·검증·구현·해석·한계·참고문헌</p>
+    <div class="banner"><span aria-hidden>ⓘ</span>
+      <span><b>참고용 임상 의사결정 지원(CDS)이며 진단이 아닙니다.</b> 모든 계수·컷오프는 원 논문·가이드라인에서 전사되었으며(날조 금지), 개별 임상 판단과 최신 가이드라인이 우선합니다. 우측 상단 <b>PDF로 저장</b>으로 인쇄·PDF 저장할 수 있습니다(목차 제외).</span>
+    </div>
+<section id="sec-00-index" class="paper"><h2 id="h1" class="paper-title">임상 알고리즘 검증 논문집 — 의료진 검토용</h2>
+<blockquote>작성 2026-07-14. 대상: 메디컬 디지털 트윈이 산출하는 <strong>모든 위험 점수·모델</strong>과 <strong>트윈 구성(아키텍처)</strong>을 의료진 검토가 가능한 논문 형태로 상세화. 각 항목은 초록·배경·방법(수식/변수)·검증·트윈 구현·임상 해석·한계· 참고문헌 구조를 따른다. <strong>정본 근거</strong>: <span class="doc-ref">clinical-algorithm-spec</span>(출처 추적 스펙) · <span class="doc-ref">00-TECH-FOUNDATIONS</span>(기술 기반). 본 논문집은 정본 명세를 논문 서술로 확장한 것이며, <strong>계수·컷오프는 전부 권위 출처에서 전사</strong>(날조 금지)했다. 상충 시 원 논문/가이드라인이 우선한다.</blockquote>
+<hr>
+<h3 id="h2" class="item-title">목차</h3>
+<div class="tbl-wrap"><table><thead><tr><th>#</th><th>도메인</th><th>파일</th><th>항목</th></tr></thead><tbody><tr><td>0</td><td>개론·아키텍처</td><td>(본 문서)</td><td>트윈 구성·설계 철학·데이터 소싱·거버넌스</td></tr><tr><td>1</td><td>심혈관 위험</td><td><a href="#sec-01-cardiovascular">01-cardiovascular</a></td><td>K-CVD · PREVENT · SCORE2-AP · ASCVD-PCE · UKPDS 56 · 종합 위험지수</td></tr><tr><td>2</td><td>신장</td><td><a href="#sec-02-renal">02-renal</a></td><td>CKD-EPI 2021 (eGFR) · KDIGO CKD 위험범주 · KDIGO AKI 병기</td></tr><tr><td>3</td><td>심방세동</td><td><a href="#sec-03-afib">03-afib</a></td><td>CHA₂DS₂-VASc · HAS-BLED</td></tr><tr><td>4</td><td>정맥혈전색전(VTE)</td><td><a href="#sec-04-vte">04-vte</a></td><td>Padua · Caprini RAM · Wells PE · Wells DVT · PESI/sPESI · AHA/ACC 2026 A–E</td></tr><tr><td>5</td><td>조기경보·섬망</td><td><a href="#sec-05-early-warning">05-early-warning</a></td><td>NEWS2 · AWOL</td></tr><tr><td>6</td><td>간질환</td><td><a href="#sec-06-liver">06-liver</a></td><td>FIB-4 · APRI · MELD 3.0 · MELD-Na · Child-Pugh</td></tr><tr><td>7</td><td>폐렴</td><td><a href="#sec-07-pneumonia">07-pneumonia</a></td><td>CURB-65</td></tr><tr><td>8</td><td>소화기 출혈</td><td><a href="#sec-08-gi-bleed">08-gi-bleed</a></td><td>Glasgow-Blatchford(GBS)</td></tr><tr><td>9</td><td>급성 췌장염</td><td><a href="#sec-09-pancreatitis">09-pancreatitis</a></td><td>BISAP</td></tr></tbody></table></div>
+<hr>
+<h3 id="h3" class="item-title">개론 논문 — 메디컬 디지털 트윈의 구성과 임상 결정지원 원리</h3>
+<h4 class="sub" id="h4">초록 (Abstract)</h4>
+<p>메디컬 디지털 트윈은 병원 정보시스템(HIS)·의료영상저장전송시스템(PACS)·의료 AI 서버와 <strong>완전히 분리된 독립 의사결정 보조 서비스</strong>로서, 이들 시스템의 데이터를 *소비*하되 보호대상 건강정보(PHI)를 영구 저장하지 않는다. 트윈은 (1) 공표된 임상 위험 점수를 다모델 패널로 병기하는 <strong>임상 위험엔진</strong>, (2) 축소차원(0D) 물리· 전기생리·형상 모델로 구성된 <strong>환자 아바타</strong>, (3) 이산사건 시뮬레이션·예측·조기경보의 <strong>운영 트윈</strong>을 통합한다. 모든 위험 산출은 <strong>참고용 결정지원(CDS)이며 진단이 아니다</strong>. 본 논문은 트윈의 계층 구조, 데이터 소싱 원리, 근거 추적성(traceability), 규제 정합(IEC 62304 Class A·ISO 14971)을 기술한다.</p>
+<h4 class="sub" id="h5">1. 설계 철학</h4>
+<ul><li><strong>분리형(stand-alone)</strong>: 기존 HIS(Hospital RUN)·PACS(Orthanc)·AI(WeRU.B)와 격리 배포(단일 VM·Docker Compose). 트윈은 이들의 API를 온디맨드 소비하며, 원천 시스템의 동작에 개입하지 않는다.</li><li><strong>하이브리드 PHI</strong>: 임상 입력을 트윈이 <strong>직접 캡처하지 않고</strong> HIS FHIR에서 소싱한다(그림자 기록 방지). 파생 상태·감사 로그만 영속하고, 환자 식별정보·원천 관측치는 미저장·미캐싱(요청 스코프 한정).</li><li><strong>예비 IEC 62304 Class A</strong>: 전 출력은 인간 개입 전제의 CDS이며, 화면·응답마다 &quot;참고용·비진단&quot; 고지를 수반한다. 트윈은 자율적으로 임상 행위를 실행하지 않는다.</li></ul>
+<h4 class="sub" id="h6">2. 계층 아키텍처</h4>
+<div class="tbl-wrap"><table><thead><tr><th>계층</th><th>기술</th><th>역할</th></tr></thead><tbody><tr><td>API</td><td>FastAPI · Starlette · Uvicorn · Pydantic</td><td>라우팅·검증·OpenAPI</td></tr><tr><td>시뮬레이션</td><td>SimPy</td><td>이산사건(DES) 운영 트윈</td></tr><tr><td>수치</td><td>NumPy</td><td>위험·예측·드리프트·예후</td></tr><tr><td>최적화</td><td>OR-Tools (CP-SAT)</td><td>수술실 스케줄</td></tr><tr><td>생리 신호</td><td>neurokit2</td><td>ECG/PPG(아바타)</td></tr><tr><td>영상</td><td>dicom2nifti</td><td>DICOM→NIfTI 스테이징</td></tr><tr><td>데이터</td><td>PostgreSQL·SQLAlchemy·Alembic</td><td>파생 상태·감사·마이그레이션</td></tr><tr><td>캐시/큐</td><td>Redis</td><td>캐시·잡큐·SMART 토큰</td></tr><tr><td>웹</td><td>Next.js·TypeScript·Three.js</td><td>대시보드·3D 아바타</td></tr></tbody></table></div>
+<p><strong>복원력</strong>: 서킷브레이커·타임아웃·graceful 502·비PHI 집계 캐싱·수치 폴백. 외부(HIS/AI/PACS) 호출은 전부 타임아웃·서킷으로 격리된다.</p>
+<h4 class="sub" id="h7">3. 임상 위험엔진 — 다모델 패널</h4>
+<p>동일 입력에 대해 복수의 공표 위험식을 <strong>병기</strong>하고, 인구 적합성·검증 수준을 함께 표기한다(모델 레지스트리). 성별 불명·정의역 외 외삽은 거부(fail-safe→None)하여 추측 산출을 방지한다. 위험엔진의 핵심 원칙:</p>
+<ul><li><strong>계수 날조 절대 금지</strong>: 모든 계수·컷오프는 원 논문/가이드라인에서 전사하며, worked example 재현을 검증 게이트로 삼는다. 검증 출처가 없는 계수는 활성화하지 않는다(계수 게이트).</li><li><strong>fail-safe</strong>: 입력 부족 시 산출을 생략(None)하고 결측을 표면화한다(과소평가 가능성 경고).</li><li><strong>근거 추적성</strong>: 각 산출 수치는 화면에서 계산식·해석·출처·검증예를 인라인으로 추적할 수 있다 (<code>riskEvidence.ts</code>·<code>EvidenceDetails</code>).</li></ul>
+<p>세부 모델은 도메인별 논문(1~7)에서 다룬다.</p>
+<h4 class="sub" id="h8">4. 환자 아바타 — R1 생리 · R2 형상 · R3 전기생리</h4>
+<p>GPU가 없는 트윈 본체와 AI 서버가 공동 연산한다(트윈=오케스트레이션·렌더·거버넌스, AI=중연산). 출력 인터페이스를 고정하여 연산 엔진 교체 시 트윈 무변경을 보장한다.</p>
+<ul><li><strong>R1 생리(0D 축소차원 물리, <code>sim/organ.py</code>)</strong>: 심혈관=2요소 Windkessel 혈류역학, 심근 활동전위=검증 이온 모델(Luo-Rudy 1991, <code>sim/cardiac_lr1.py</code>)·간이 모델(FitzHugh-Nagumo), 폐=단일구획 역학, 신장/약동= 1구획 약동학(eGFR 보정 클리어런스). GPU 확보 시 동일 파이프라인으로 풀 3D(openCARP·SimVascular) 교체.</li><li><strong>R2 형상(영상→메시)</strong>: TotalSegmentator(nnU-Net) 분할 → marching cubes 표면 메시 → glTF(비식별·미영속). Orthanc CT→NIfTI 스테이징(HMAC 서명 URL·짧은 TTL), AI 비동기 처리(202+폴링).</li><li><strong>R3 전기생리(EP)</strong>: AI <code>cardiac-ep</code>(eikonal-surrogate 표면 국소활성시각 LAT) → glTF 정점속성 히트맵 + 12-lead ECG(neurokit2).</li></ul>
+<p><strong>환자별 정밀 캘리브레이션</strong>은 역문제 특성상 별도 설계·검증 게이트로 분리되어 있다 (<span class="doc-ref">pulse-patient-calibration</span>).</p>
+<h4 class="sub" id="h9">5. 운영 트윈</h4>
+<p>이산사건 시뮬레이션(병상·ICU·ER·OR), 단기 예측(Holt-Winters), 수술실 스케줄 최적화(CP-SAT), 위험 궤적 (24h 기울기), 임상 악화 조기경보(NEWS2), 드리프트 탐지(PSI·KS), 예후 검증(보정·Harrell C-index·Brier score, 실데이터 게이트)을 포함한다.</p>
+<h4 class="sub" id="h10">6. 데이터 소싱 — HL7 FHIR R4 · SMART on FHIR</h4>
+<p>트윈은 임상 입력을 HIS FHIR에서 <strong>온디맨드로 읽는다</strong>(SMART Backend Services·<code>system/*.read</code> 스코프). 정본 코드↔시스템 매핑(HIS 확정·E2E 검증):</p>
+<div class="tbl-wrap"><table><thead><tr><th>system</th><th>code</th><th>의미</th><th>트윈 소비</th></tr></thead><tbody><tr><td><code>http://loinc.org</code></td><td>9269-2</td><td>GCS 총점</td><td>CURB-65 착란·NEWS2</td></tr><tr><td><code>http://loinc.org</code></td><td>80288-4</td><td>ACVPU 의식</td><td>착란·NEWS2</td></tr><tr><td><code>urn:hospital-run:childpugh</code></td><td>child-pugh-score/class</td><td>Child-Pugh</td><td>authoritative 소비</td></tr><tr><td><code>urn:hospital-run:hepatic</code></td><td>ascites·meld-score</td><td>복수·MELD</td><td>Child-Pugh·MELD</td></tr><tr><td><code>urn:hospital-run:device</code></td><td>central-line</td><td>중심정맥관</td><td>Caprini 2점</td></tr><tr><td><code>urn:hospital-run:procedure</code></td><td>{code}+text</td><td>수술</td><td>Caprini·Wells</td></tr></tbody></table></div>
+<p>관측치는 <code>effectiveDateTime</code>으로 <strong>최신값을 선택</strong>하고 측정 시각을 배지로 표기한다(신선도). HIS가 계산한 Child-Pugh·MELD는 authoritative로 우선 소비하고, 트윈 파생값은 병기·불일치 경고한다.</p>
+<h4 class="sub" id="h11">7. 거버넌스 · 근거 추적성</h4>
+<ul><li><strong>모델 레지스트리</strong>(<code>risk/model_registry.py</code>): 모델별 검증 stages·level·note.</li><li><strong>V&amp;V 프로토콜</strong>(S1~S9)·<strong>테스트 매핑</strong>(<code>tests/test_*.py</code>).</li><li><strong>위험관리(FMEA·ISO 14971)</strong>·<strong>SBOM(CycloneDX)</strong>·<strong>SOUP</strong> 인벤토리.</li><li><strong>오염 방지</strong>: 검사 분석물질 추출 시 근연 분석물질 오염 배제(혈청 Cr↔요 Cr/ACR·HDL↔Non-HDL·총빌리루빈↔ 직접빌리루빈 등, <code>_serum_cr_obs</code>·<code>_name_matches</code>).</li></ul>
+<h4 class="sub" id="h12">한계</h4>
+<ul><li>트윈은 <strong>진단 기기가 아니다</strong>. 전 산출은 참고용 CDS이며 개별 임상 판단·최신 가이드라인이 우선한다.</li><li>0D 물리·아바타는 GPU 부재 환경의 개념검증(PoC)이며, 환자별 정밀 개인화는 별도 게이트(실데이터·역문제 검증)에 종속된다.</li><li>예후 검증(보정·C-index·Brier)은 실데이터 코호트가 확보되기 전까지 합성 검증에 머문다.</li></ul>
+<h4 class="sub" id="h13">참고문헌</h4>
+<ol><li>IEC 62304:2006/AMD1:2015 — Medical device software — Software life cycle processes.</li><li>ISO 14971:2019 — Medical devices — Application of risk management to medical devices.</li><li>HL7 FHIR R4 · SMART App Launch Framework (SMART on FHIR).</li><li>각 임상 모델의 원 논문·가이드라인은 도메인별 논문(1~7)의 참고문헌 참조.</li></ol>
+<hr>
+<p class="note-em">본 논문집은 살아있는 문서다. 신규 점수 추가·계수 갱신 시 본 논문집 + <span class="doc-ref">clinical-algorithm-spec</span> + <code>model_registry</code> + <span class="doc-ref">vnv-protocol</span>을 동반 갱신한다.</p></section><section id="sec-01-cardiovascular" class="paper"><h2 id="h14" class="paper-title">논문 1 — 심혈관 위험 (ASCVD 10년) 다모델 패널</h2>
+<blockquote><a href="#sec-00-index">← 색인</a> · 정본: <span class="doc-ref">clinical-algorithm-spec §1</span> 트윈은 동일 입력에 대해 복수의 10년 심혈관 위험식을 병기하고, 한국인에 대해서는 K-CVD를 preferred로 강조한다. 오케스트레이션은 <code>twin/risk/clinical.py::project</code>가 담당한다. <strong>전 모델은 참고용 CDS·비진단.</strong></blockquote>
+<hr>
+<h3 id="h15" class="item-title">1.1 K-CVD — 한국인 심혈관질환 위험예측 (preferred)</h3>
+<h4 class="sub" id="h16">초록</h4>
+<p>K-CVD는 한국인 대규모 코호트(국민건강보험 표본코호트 NHIS-NSC, 약 32만 명)에서 유도된 성별 특이 10년 죽상경화성 심혈관질환(ASCVD) 위험 예측식이다(개발 코호트 AUC 0.846). 한국인 적합성이 검증되어 트윈에서 <strong>preferred 모델</strong>로 채택되었다. 계수·기준생존함수(S₀)·worked example은 원 논문 Supplementary에서 전사하여 참조 벡터를 정확히 재현하였다(<code>_COEF_VERIFIED=True</code>).</p>
+<h4 class="sub" id="h17">배경 및 임상적 근거</h4>
+<p>서구 유래 위험식(ASCVD-PCE)은 한국인에서 위험을 약 2배 과대 추정하는 것으로 보고되었다. K-CVD는 한국인 코호트에서 직접 유도되어 인구 적합성 문제를 해소한다.</p>
+<h4 class="sub" id="h18">방법 — 수식 및 변수 정의</h4>
+<ul><li><strong>모형</strong>: 성별 Cox 비례위험모형. 10년 위험 = 1 − S₀^exp(Σβᵢxᵢ − 평균).</li><li><strong>변수</strong>: 연령, 수축기혈압(SBP), 총콜레스테롤(TC), HDL, 흡연, 당뇨, 요단백(딥스틱 서수) 등.</li><li><strong>중요 구현 세부</strong>:</li><li><strong>ln(TC)·ln(HDL)는 미중심화</strong>(원 예제가 raw 값 사용) — 중심화 대상은 age40·SBP120·TG150·요단백 서수.</li><li>여성에서 지질강하제 사용 × TC 상호작용 항 포함.</li></ul>
+<h4 class="sub" id="h19">검증 (Worked Example)</h4>
+<p>원 논문 참조 벡터를 정확히 재현: <strong>남성 2.51%</strong>(선형예측자 합 4.13158), <strong>여성 1.48%</strong>(합 2.40164).</p>
+<h4 class="sub" id="h20">트윈 구현 및 데이터 소싱</h4>
+<ul><li>구현: <code>twin/risk/clinical_kcvd.py</code>. 입력은 HIS FHIR 관측치(지질·혈압·HbA1c 등)에서 소싱.</li><li>성별 불명 → 산출 거부(None). 입력 가정 시 플래그(<code>kcvdInputsAssumed</code>).</li></ul>
+<h4 class="sub" id="h21">임상 해석 및 활용</h4>
+<p>10년 위험(%). 범주: 저 &lt;5 · 경계 5–7.5 · 중등도 7.5–20 · 고 ≥20 (ACC/AHA 참고). 스타틴 등 일차예방 상담의 보조 근거로 활용하며, 개별 위험증강인자를 함께 고려한다.</p>
+<h4 class="sub" id="h22">한계</h4>
+<ul><li>개발 코호트 밖 인구·극단 입력에서 외삽 주의. 요단백은 딥스틱 서수 근사.</li><li>예후(치료 효과) 인과 해석 불가 — 위험 계층화 도구.</li></ul>
+<h4 class="sub" id="h23">참고문헌</h4>
+<ol><li>Korean CVD risk prediction model. *Epidemiol Health* 2023;45:e2023052 (PMC10593588). Supplementary 3.</li></ol>
+<hr>
+<h3 id="h24" class="item-title">1.2 AHA PREVENT (2023)</h3>
+<h4 class="sub" id="h25">초록</h4>
+<p>PREVENT(Predicting Risk of cardiovascular disease EVENTs)는 인종을 배제하고 심혈관-신장-대사(CKM) 인자를 통합한 미국심장협회(AHA) 10년·30년 위험식이다. ASCVD뿐 아니라 심부전(HF)·총 CVD를 함께 산출하며, PCE의 과대예측을 교정한다. 계수는 공개 저장소에서 프로그램적으로 추출하여 참조 vignette를 재현하였다.</p>
+<h4 class="sub" id="h26">배경 및 임상적 근거</h4>
+<p>PCE(2013)의 위험 과대추정과 인종 계수 문제를 해결하기 위해 개발되었다. 비-HDL 콜레스테롤·eGFR·(선택) HbA1c·요알부민/크레아티닌비(UACR)·사회적 결핍지수(SDI)를 반영한다.</p>
+<h4 class="sub" id="h27">방법 — 수식 및 변수 정의</h4>
+<ul><li><strong>모형</strong>: 성별 특이 회귀(스플라인·매듭·상호작용). 지질 단위 변환(mg/dL→mmol/L).</li><li><strong>출력</strong>: 10년·30년 ASCVD·총 CVD·HF 위험(%). HbA1c/UACR/SDI는 add-on 항.</li><li>계수는 손 전사가 아니라 <code>bcjaeger/PooledCohort</code>의 <code>coefs_prevent.xlsx</code>를 프로그램(openpyxl) 추출.</li></ul>
+<h4 class="sub" id="h28">검증 (Worked Example)</h4>
+<p>preventr vignette: 50세 여성·SBP 160(치료)·당뇨·eGFR 90·BMI 35 → <strong>10년 ASCVD 9.2%</strong>, 총 CVD 14.7%, HF 8.1%. 30년 vignette: 35.4 / 53 / 39. (<code>_COEF_VERIFIED=True</code>)</p>
+<h4 class="sub" id="h29">트윈 구현 및 데이터 소싱</h4>
+<ul><li>구현: <code>twin/risk/clinical_prevent.py</code>. UACR 항은 요알부민·요크레아티닌 입력 게이트에 종속.</li></ul>
+<h4 class="sub" id="h30">임상 해석 및 활용</h4>
+<p>PCE 대비 보정이 개선된 통합 위험식. CKM 인자가 있는 환자에서 특히 유용. 10년·30년 위험을 함께 제시.</p>
+<h4 class="sub" id="h31">한계</h4>
+<ul><li>UACR·SDI 미가용 시 해당 항 생략(부분 입력). 한국인 재보정은 별도 이슈(K-CVD가 preferred).</li></ul>
+<h4 class="sub" id="h32">참고문헌</h4>
+<ol><li>Khan SS, et al. Novel Prediction Equations for Absolute Risk Assessment of Total CVD (PREVENT). *Circulation* 2023/2024. 계수: bcjaeger/PooledCohort.</li></ol>
+<hr>
+<h3 id="h33" class="item-title">1.3 SCORE2 Asia-Pacific (범아시아·2021)</h3>
+<h4 class="sub" id="h34">초록</h4>
+<p>SCORE2-AP는 유럽 SCORE2를 아시아·태평양 지역으로 재보정한 비당뇨 성인 10년 심혈관 위험 스크리닝 도구다. 한국은 저위험(Low) region으로 분류되며, region rescaling(scale1/scale2)을 적용한다.</p>
+<h4 class="sub" id="h35">방법 — 수식 및 변수 정의</h4>
+<ul><li><strong>모형</strong>: 성별 특이 선형예측자 β + region rescaling. 기준생존 <strong>남성 S₀=0.9605·여성 S₀=0.9776</strong>.</li><li>여성 계수·S₀는 공개 R 패키지(CRAN RiskScorescvd)에서, region scale은 Europe PMC 부록 Table 5에서 확보.</li></ul>
+<h4 class="sub" id="h36">검증 (Worked Example)</h4>
+<p>50세 남성·Low region·흡연·비당뇨·SBP 140·TC 5.5·HDL 1.3 → <strong>10.3%</strong> 정확 재현.</p>
+<h4 class="sub" id="h37">트윈 구현 및 데이터 소싱</h4>
+<ul><li>구현: <code>twin/risk/clinical_score2ap.py</code>. 비당뇨 스크리닝 대상.</li></ul>
+<h4 class="sub" id="h38">임상 해석 및 활용</h4>
+<p>아시아·태평양 재보정 위험(%). 한국인 다모델 비교의 교차검증 축으로 활용(preferred는 K-CVD).</p>
+<h4 class="sub" id="h39">한계</h4>
+<ul><li>비당뇨 스크리닝용(당뇨는 SCORE2-Diabetes 계열 별도). 원 SCORE2 여성 계수 접근 제약으로 오픈소스 경유 확보 이력이 있어, 갱신 시 재검증 필요.</li></ul>
+<h4 class="sub" id="h40">참고문헌</h4>
+<ol><li>SCORE2 working group. *Eur Heart J* 2021;42:2439. · SCORE2-AP. *Eur Heart J* 2025;46(8):702.</li></ol>
+<hr>
+<h3 id="h41" class="item-title">1.4 ASCVD-PCE (Pooled Cohort Equations·2013) — 레거시</h3>
+<h4 class="sub" id="h42">초록</h4>
+<p>ACC/AHA Pooled Cohort Equations는 10년 ASCVD 위험의 고전적 표준식이다. 다만 <strong>한국인에서 약 2배 과대추정</strong> 하므로 트윈에서는 caution·비-preferred로 병기한다.</p>
+<h4 class="sub" id="h43">방법 — 수식 및 변수 정의</h4>
+<p>성별·인종 특이 계수(트윈은 White/Other 계수, 40–79세). 연령·TC·HDL·SBP(치료 여부)·흡연·당뇨.</p>
+<h4 class="sub" id="h44">검증</h4>
+<p>외부 앵커 55세 여성 = 2.1% 재현. 단조성 검증.</p>
+<h4 class="sub" id="h45">트윈 구현 및 데이터 소싱</h4>
+<ul><li>구현: <code>twin/risk/clinical_pce.py</code>. 한국인 과대추정 caution 표기.</li></ul>
+<h4 class="sub" id="h46">임상 해석 및 한계</h4>
+<p>과거 가이드라인 호환용. 한국인에는 K-CVD 권장. Aa(흑인) 계수는 미구현.</p>
+<h4 class="sub" id="h47">참고문헌</h4>
+<ol><li>Goff DC, et al. *Circulation* 2014;129(25 Suppl 2):S49.</li></ol>
+<hr>
+<h3 id="h48" class="item-title">1.5 UKPDS 56 (당뇨 CHD 10년)</h3>
+<h4 class="sub" id="h49">초록</h4>
+<p>UKPDS 56은 제2형 당뇨 환자에서 관상동맥심질환(CHD) 10년 위험을 추정하는 당뇨 특이식이다.</p>
+<h4 class="sub" id="h50">방법 — 수식 및 변수 정의</h4>
+<p>연령·성별·흡연·HbA1c·SBP·총/HDL·당뇨 이환기간을 반영한 당뇨 특이 CHD 위험(%).</p>
+<h4 class="sub" id="h51">트윈 구현 및 임상 해석</h4>
+<ul><li>구현: <code>twin/risk/clinical_pce.py::ukpds56_chd_10yr</code>. 당뇨 환자의 CHD 위험 보조 계층화. 단조성·경계 검증.</li></ul>
+<h4 class="sub" id="h52">참고문헌</h4>
+<ol><li>Stevens RJ, et al. *Clin Sci* 2001 (UKPDS 56).</li></ol>
+<hr>
+<h3 id="h53" class="item-title">1.6 종합 위험지수 (트윈 합성 · 참고용 · 비공표)</h3>
+<h4 class="sub" id="h54">초록</h4>
+<p>종합 위험지수는 <strong>공표 점수가 아니라 트윈이 정의한 투명 가중 보조지표</strong>다. 주요 조절가능 위험인자를 하나의 0~1 스케일로 요약하여 인자 기여를 시각화한다. 공인 엔진을 대체하지 않으며, 계수는 문헌 계수가 아닌 임상 가중 설계값임을 명시적으로 표기한다.</p>
+<h4 class="sub" id="h55">방법 — 수식 및 변수 정의</h4>
+<p>각 인자를 임상범위로 0–1 정규화한 뒤 가중 합:</p>
+<pre class="formula"><code>지수 = 0.30·HbA1c&#x27; + 0.20·SBP&#x27; + 0.20·eGFR&#x27; + 0.15·LDL&#x27; + 0.10·흡연 + 0.05·연령&#x27;</code></pre>
+<ul><li>정규화: HbA1c 5.5–10 · SBP 120–180 · LDL 100–190 · eGFR 90→15(역방향) · 연령 40–80 · 흡연 0/1. 각 값은 [0,1]로 클램프.</li><li>기여인자(contributors)를 내림차순으로 함께 노출.</li></ul>
+<h4 class="sub" id="h56">임상 해석</h4>
+<p>저 &lt;0.3 · 중 0.3–0.6 · 고 ≥0.6. <strong>어떤 인자가 위험을 끌어올리는지</strong>를 보여주는 교육·상담 보조 지표.</p>
+<h4 class="sub" id="h57">한계 (중요)</h4>
+<ul><li><strong>비공표 합성지표</strong>: 절대 위험(%)이 아니며, 역학적으로 검증된 사망/사건 확률이 아니다. 임상 결정은 공표 위험식(K-CVD 등)과 개별 판단에 근거해야 한다. 지수는 인자 기여 요약 용도로만 사용한다.</li></ul>
+<h4 class="sub" id="h58">트윈 구현</h4>
+<ul><li>구현: <code>twin/risk/clinical.py::risk_index</code>(성인 게이트). 검증 수준: N/A(투명 정의·비공표).</li></ul>
+<h4 class="sub" id="h59">참고문헌</h4>
+<ul><li>트윈 자체 정의(문헌 계수 아님). 투명 노출이 목적.</li></ul>
+<hr>
+<p class="note-em">전 심혈관 모델은 참고용 결정지원이며 진단이 아니다. 개별 임상 판단·최신 가이드라인이 우선한다.</p></section><section id="sec-02-renal" class="paper"><h2 id="h60" class="paper-title">논문 2 — 신장 (CKD · AKI)</h2>
+<blockquote><a href="#sec-00-index">← 색인</a> · 정본: <span class="doc-ref">clinical-algorithm-spec §2</span></blockquote>
+<hr>
+<h3 id="h61" class="item-title">2.1 CKD-EPI 2021 — 추정사구체여과율(eGFR)</h3>
+<h4 class="sub" id="h62">초록</h4>
+<p>CKD-EPI 2021은 인종 계수를 배제한 크레아티닌 기반 추정사구체여과율(eGFR) 산출식으로, 신기능 평가·CKD 병기· 약물 용량 조정의 기준이 된다. 트윈은 성인 대상 표준식을 구현하고 MDCalc로 교차검증하였다.</p>
+<h4 class="sub" id="h63">배경 및 임상적 근거</h4>
+<p>기존 CKD-EPI 2009는 인종(흑인) 계수를 포함해 형평성 논란이 있었다. 2021 개정식은 인종을 제거하여 race-free 표준으로 채택되었다.</p>
+<h4 class="sub" id="h64">방법 — 수식 및 변수 정의</h4>
+<p>혈청 크레아티닌(Scr, mg/dL), 연령, 성별로 산출:</p>
+<pre class="formula"><code>eGFR = 142 × min(Scr/κ, 1)^α × max(Scr/κ, 1)^(−1.200) × 0.9938^연령 × (1.012 if 여성)</code></pre>
+<ul><li>κ = 0.7(여성) / 0.9(남성), α = −0.241(여성) / −0.302(남성).</li><li>단위: mL/min/1.73m².</li></ul>
+<h4 class="sub" id="h65">검증</h4>
+<p>MDCalc 대조로 재현 확인. CKD 병기 매핑(아래) 일관.</p>
+<h4 class="sub" id="h66">트윈 구현 및 데이터 소싱</h4>
+<ul><li>구현: <code>twin/risk/clinical.py::egfr_ckd_epi_2021</code>. Scr은 HIS FHIR <strong>혈청 크레아티닌</strong> 관측치에서 소싱하며, 요 크레아티닌·ACR과의 오염을 배제한다(<code>_serum_cr_obs</code>).</li></ul>
+<h4 class="sub" id="h67">임상 해석 및 활용</h4>
+<div class="tbl-wrap"><table><thead><tr><th>eGFR (mL/min/1.73m²)</th><th>CKD 단계</th></tr></thead><tbody><tr><td>≥90</td><td>G1</td></tr><tr><td>60–89</td><td>G2</td></tr><tr><td>45–59</td><td>G3a</td></tr><tr><td>30–44</td><td>G3b</td></tr><tr><td>15–29</td><td>G4</td></tr><tr><td>&lt;15</td><td>G5</td></tr></tbody></table></div>
+<p>신독성 약물 용량 조정·조영제 위험·CKD 관리의 기준. 급성 변동 시 단일 eGFR 해석에 주의(AKI 병기 §2.3 참조).</p>
+<h4 class="sub" id="h68">한계</h4>
+<ul><li>근육량 극단(악액질·비만·절단)·급성 변동 시 정확도 저하. 단일 측정은 만성 안정 상태를 가정.</li></ul>
+<h4 class="sub" id="h69">참고문헌</h4>
+<ol><li>Inker LA, et al. New Creatinine- and Cystatin C–Based Equations to Estimate GFR without Race. *NEJM* 2021.</li></ol>
+<hr>
+<h3 id="h70" class="item-title">2.2 KDIGO CKD 위험범주 (eGFR × 알부민뇨)</h3>
+<h4 class="sub" id="h71">초록</h4>
+<p>KDIGO 위험범주는 eGFR 단계(G)와 알부민뇨 단계(A)의 조합으로 CKD 진행·심혈관 위험을 저/중/고/초고로 계층화 하는 heat map이다.</p>
+<h4 class="sub" id="h72">방법 — 수식 및 변수 정의</h4>
+<ul><li><strong>eGFR 단계</strong>: G1–G5(§2.1).</li><li><strong>알부민뇨 단계</strong>: A1 &lt;30 · A2 30–300 · A3 &gt;300 (mg/g). ACR(mg/g) = 요알부민 / 요크레아티닌.</li><li>두 축의 조합 → 위험범주(저·중·고·초고, KDIGO 2012 heat map).</li></ul>
+<h4 class="sub" id="h73">트윈 구현 및 데이터 소싱</h4>
+<ul><li>구현: <code>twin/risk/clinical.py::acr_mg_g / albuminuria_stage / kdigo_ckd_risk</code>.</li><li><strong>입력 게이트(⛓)</strong>: ACR 계산에 요 크레아티닌이 필요하며, 미가용 시 알부민뇨 단계는 산출하지 않는다.</li></ul>
+<h4 class="sub" id="h74">임상 해석 및 활용</h4>
+<p>CKD 관리 강도·신장내과 의뢰·심혈관 위험 통합 관리의 근거. eGFR 단독보다 알부민뇨를 함께 볼 때 예후 예측력이 향상된다.</p>
+<h4 class="sub" id="h75">한계</h4>
+<ul><li>스폿 ACR은 일중 변동·운동·감염 영향. 확진은 반복 측정 권장.</li></ul>
+<h4 class="sub" id="h76">참고문헌</h4>
+<ol><li>KDIGO 2012 Clinical Practice Guideline for the Evaluation and Management of CKD. *Kidney Int Suppl*.</li></ol>
+<hr>
+<h3 id="h77" class="item-title">2.3 KDIGO AKI 병기 (급성신손상)</h3>
+<h4 class="sub" id="h78">초록</h4>
+<p>KDIGO AKI 병기는 혈청 크레아티닌의 <strong>급성 변화</strong>를 기준으로 급성신손상을 1~3기로 분류한다. 트윈은 <strong>급성 성분이 있을 때만 병기</strong>하여 만성 안정 고크레아티닌의 위양성(가짜 3기)을 방지한다.</p>
+<h4 class="sub" id="h79">배경 및 임상적 근거</h4>
+<p>신독성 약물·조영제·저혈압 등에 의한 AKI의 조기 인지와 용량 조정을 위한 표준. 단일 고Cr 값을 AKI로 오판하면 불필요한 경보·약물 중단으로 이어질 수 있어, <strong>급성 변화의 존재</strong>가 병기의 전제다.</p>
+<h4 class="sub" id="h80">방법 — 수식 및 변수 정의</h4>
+<p>급성 성분(기저 대비 ≥1.5배 상승 <strong>또는</strong> ≥0.3 mg/dL 상승)이 존재할 때만 병기:</p>
+<div class="tbl-wrap"><table><thead><tr><th>병기</th><th>크레아티닌 기준</th></tr></thead><tbody><tr><td>Stage 1</td><td>1.5–1.9배 상승 또는 ≥0.3 mg/dL 상승</td></tr><tr><td>Stage 2</td><td>2.0–2.9배 상승</td></tr><tr><td>Stage 3</td><td>≥3배 상승 또는 ≥4.0 mg/dL</td></tr></tbody></table></div>
+<ul><li>소변량 기준은 별도(현재 미가용).</li></ul>
+<h4 class="sub" id="h81">검증 (Worked Example)</h4>
+<ul><li>1.0 → 2.4 mg/dL = <strong>Stage 2</strong>.</li><li>4.3 → 4.5 mg/dL(급성 성분 없음·만성 안정) = <strong>Stage 0</strong>(위양성 방지).</li></ul>
+<h4 class="sub" id="h82">트윈 구현 및 데이터 소싱</h4>
+<ul><li>구현: <code>twin/risk/inpatient.py::kdigo_aki_stage</code>. 기저·현재 혈청 Cr을 HIS 시계열에서 소싱(최신값·기저 비교).</li></ul>
+<h4 class="sub" id="h83">임상 해석 및 활용</h4>
+<p>신독성 약물·조영제 재평가·수액/관류 관리·신장내과 협진의 트리거. 병기가 오르면 원인 검토와 용량 재조정.</p>
+<h4 class="sub" id="h84">한계</h4>
+<ul><li>크레아티닌 기준만 사용(소변량 미반영). 기저 Cr 부재 시 병기 신뢰도 저하. 근육량·수화 상태 영향.</li></ul>
+<h4 class="sub" id="h85">참고문헌</h4>
+<ol><li>KDIGO 2012 Clinical Practice Guideline for Acute Kidney Injury. *Kidney Int Suppl*.</li></ol></section><section id="sec-03-afib" class="paper"><h2 id="h86" class="paper-title">논문 3 — 심방세동 항응고 결정지원</h2>
+<blockquote><a href="#sec-00-index">← 색인</a> · 정본: <span class="doc-ref">clinical-algorithm-spec §3</span> 심방세동에서 뇌졸중 위험(CHA₂DS₂-VASc)과 출혈 위험(HAS-BLED)을 병기하여 항응고(OAC) 결정을 보조한다. <strong>참고용 CDS·비진단.</strong> HAS-BLED 고위험은 항응고 금기가 아니라 교정가능 인자 관리 신호다.</blockquote>
+<hr>
+<h3 id="h87" class="item-title">3.1 CHA₂DS₂-VASc — 뇌졸중 위험</h3>
+<h4 class="sub" id="h88">초록</h4>
+<p>CHA₂DS₂-VASc는 비판막성 심방세동 환자의 뇌졸중/전신색전 위험을 계층화하여 경구항응고(OAC) 권고를 보조하는 표준 점수다. 트윈은 원 점수(Lip 2010)와 연간 위험률(Friberg 2012), 임계(ESC 2020)를 전사하였다.</p>
+<h4 class="sub" id="h89">배경 및 임상적 근거</h4>
+<p>CHADS₂의 확장판으로, 여성·혈관질환·연령 세분화를 반영하여 저위험 환자 판별력을 개선하였다. ESC 2020 지침은 비성별 위험인자 기준으로 OAC를 권고한다.</p>
+<h4 class="sub" id="h90">방법 — 수식 및 변수 정의</h4>
+<p>가점 합(최대 9점):</p>
+<div class="tbl-wrap"><table><thead><tr><th>인자</th><th>점수</th></tr></thead><tbody><tr><td>C — 울혈성 심부전/좌심실 기능장애</td><td>1</td></tr><tr><td>H — 고혈압</td><td>1</td></tr><tr><td>A₂ — 연령 ≥75</td><td>2</td></tr><tr><td>D — 당뇨</td><td>1</td></tr><tr><td>S₂ — 뇌졸중/TIA/혈전색전 병력</td><td>2</td></tr><tr><td>V — 혈관질환(심근경색·말초동맥·대동맥판)</td><td>1</td></tr><tr><td>A — 연령 65–74</td><td>1</td></tr><tr><td>Sc — 성별(여성)</td><td>1</td></tr></tbody></table></div>
+<h4 class="sub" id="h91">검증 (Worked Example)</h4>
+<p>75세 여성·고혈압·당뇨 → <strong>5점</strong>, 연간 뇌졸중률 <strong>7.2%</strong>, high. 비성별 위험인자 = 4(≥2) → OAC 권장.</p>
+<h4 class="sub" id="h92">임상 해석 및 활용</h4>
+<ul><li><strong>임계(ESC 2020)</strong>: 비성별 위험인자 ≥2 → OAC 권장(Class I) · =1 → 고려(IIa) · =0 → 불필요.</li><li>연간 뇌졸중률(%)은 Friberg 2012 보정 표를 따른다(점수별 위험, 5점 = 7.2% 앵커 검증). 성별은 단독 위험인자가 아니라 위험 수정자로 해석한다.</li></ul>
+<h4 class="sub" id="h93">트윈 구현 및 데이터 소싱</h4>
+<ul><li>구현: <code>twin/risk/afib.py::cha2ds2_vasc</code>. 위험인자는 HIS 문제목록·관측치에서 소싱.</li></ul>
+<h4 class="sub" id="h94">한계</h4>
+<ul><li>판막성 AF·기계판막에는 부적용(별도 OAC 적응). 연간 위험률은 코호트 유래 추정치로, 개별 절대위험은 환자 특성에 따라 달라질 수 있어 원 표와 대조 권장.</li></ul>
+<h4 class="sub" id="h95">참고문헌</h4>
+<ol><li>Lip GYH, et al. *Chest* 2010(원 점수). 2. Friberg L, et al. *Eur Heart J* 2012(연간 위험, n=182,678).</li><li>ESC 2020 Guidelines for AF(임계).</li></ol>
+<hr>
+<h3 id="h96" class="item-title">3.2 HAS-BLED — 출혈 위험</h3>
+<h4 class="sub" id="h97">초록</h4>
+<p>HAS-BLED는 항응고 중 주요출혈 위험을 계층화하여 <strong>교정가능 인자 관리</strong>와 밀착 모니터링을 안내한다. 고위험이 항응고 금기를 의미하지 않는다는 점이 핵심이다.</p>
+<h4 class="sub" id="h98">방법 — 수식 및 변수 정의</h4>
+<p>각 1점(최대 9점):</p>
+<div class="tbl-wrap"><table><thead><tr><th>인자</th><th>정의</th></tr></thead><tbody><tr><td>H — 고혈압</td><td>조절 안 된 SBP &gt;160</td></tr><tr><td>A — 신/간 기능 이상</td><td>신(투석/이식/Cr &gt;2.26 mg/dL), 간(각 1점)</td></tr><tr><td>S — 뇌졸중 병력</td><td></td></tr><tr><td>B — 출혈 병력/소인</td><td></td></tr><tr><td>L — 불안정 INR</td><td>TTR &lt;60%</td></tr><tr><td>E — 고령</td><td>&gt;65세</td></tr><tr><td>D — 약물/음주</td><td>항혈소판제/NSAID, 과음(≥8잔/주)(각 1점)</td></tr></tbody></table></div>
+<h4 class="sub" id="h99">임상 해석 및 활용</h4>
+<p>≥3 = 고위험 → <strong>교정가능 인자(혈압·병용약·음주·INR 관리)를 개선</strong>하고 밀착 추적. 항응고를 보류하는 근거가 아니라, 안전하게 유지하기 위한 관리 신호로 해석한다.</p>
+<h4 class="sub" id="h100">트윈 구현 및 데이터 소싱</h4>
+<ul><li>구현: <code>twin/risk/afib.py::has_bled</code>. 혈압·검사·병용약을 HIS에서 소싱.</li></ul>
+<h4 class="sub" id="h101">한계</h4>
+<ul><li>일부 인자(TTR·음주력)는 기록 완전성에 의존. CHA₂DS₂-VASc와 함께 순편익을 판단.</li></ul>
+<h4 class="sub" id="h102">참고문헌</h4>
+<ol><li>Pisters R, et al. *Chest* 2010 (Euro Heart Survey).</li></ol></section><section id="sec-04-vte" class="paper"><h2 id="h103" class="paper-title">논문 4 — 정맥혈전색전(VTE) 예방·진단</h2>
+<blockquote><a href="#sec-00-index">← 색인</a> · 정본: <span class="doc-ref">clinical-algorithm-spec §4</span> 예방(Padua 내과·Caprini 외과)과 진단 사전확률(Wells PE·DVT)을 다룬다. <strong>참고용 CDS·비진단.</strong></blockquote>
+<hr>
+<h3 id="h104" class="item-title">4.1 Padua Prediction Score — 내과 입원 VTE 예방</h3>
+<h4 class="sub" id="h105">초록</h4>
+<p>Padua 점수는 내과 입원 환자의 정맥혈전색전(VTE) 위험을 계층화하여 약물 혈전예방 필요성을 안내한다.</p>
+<h4 class="sub" id="h106">방법 — 수식 및 변수 정의</h4>
+<p>가점 합(최대 20점):</p>
+<div class="tbl-wrap"><table><thead><tr><th>점수</th><th>인자</th></tr></thead><tbody><tr><td>3</td><td>활동성 암 · 이전 VTE · 거동제한 · 혈전성향</td></tr><tr><td>2</td><td>최근(≤1개월) 외상/수술</td></tr><tr><td>1</td><td>연령 ≥70 · 심/호흡부전 · 급성 심근경색/뇌졸중 · 급성 감염/류마티스 · 비만(BMI ≥30) · 호르몬 치료</td></tr></tbody></table></div>
+<h4 class="sub" id="h107">검증 (Worked Example)</h4>
+<p>75세 + 활동성 암(3) + 거동제한(3) + 연령 ≥70(1) → <strong>7점</strong>, 고위험.</p>
+<h4 class="sub" id="h108">임상 해석 및 활용</h4>
+<p>≥4 = 고위험 → 금기(출혈·혈소판감소·CrCl &lt;30) 없으면 약물 혈전예방. 예방 미시행 시 VTE 약 11% 보고.</p>
+<h4 class="sub" id="h109">트윈 구현 및 한계</h4>
+<ul><li>구현: <code>twin/risk/inpatient.py::padua_vte</code>. 일부 인자는 문제목록·검사에서 자동 소싱, 임상 판단 인자는 입력 의존.</li></ul>
+<h4 class="sub" id="h110">참고문헌</h4>
+<ol><li>Barbar S, et al. *J Thromb Haemost* 2010.</li></ol>
+<hr>
+<h3 id="h111" class="item-title">4.2 Caprini RAM 2005 — 외과 VTE 예방</h3>
+<h4 class="sub" id="h112">초록</h4>
+<p>Caprini 위험평가모형(RAM)은 외과 환자의 VTE 위험을 가중 합산하여 기계적/약물 예방을 단계화한다. 트윈은 <strong>가족력 VTE = 3점</strong>을 다출처 정합으로 확정하였다(일부 이차 출처의 1점 오분류 정정).</p>
+<h4 class="sub" id="h113">배경 및 임상적 근거</h4>
+<p>외과 주술기 VTE 예방의 표준 위험도구. 인자별 가중치(1·2·3·5점)가 위험 기여를 반영한다.</p>
+<h4 class="sub" id="h114">방법 — 수식 및 변수 정의</h4>
+<p>가중 합:</p>
+<div class="tbl-wrap"><table><thead><tr><th>점수</th><th>인자(발췌)</th></tr></thead><tbody><tr><td>1</td><td>나이 41–60 · 소수술 · 정맥류 · 염증성 장질환 · 다리 부종 · BMI &gt;25 · 급성 심근경색 · 울혈성 심부전 · 패혈증 · 폐질환 · COPD · 와상 · 임신/피임/유산</td></tr><tr><td>2</td><td>나이 61–74 · 대수술(&gt;45분) · 관절경 · 복강경 · 악성종양 · 72시간 와상 · 석고 고정 · 중심정맥관</td></tr><tr><td>3</td><td>나이 ≥75 · 과거 VTE · <strong>가족력 VTE</strong> · Factor V Leiden · 프로트롬빈 20210A · 루푸스항응고 · 항카디오리핀 · 호모시스테인 상승 · HIT · 기타 혈전성향</td></tr><tr><td>5</td><td>관절치환 · 고관절/골반/다리 골절 · 뇌졸중 · 다발외상 · 척수손상</td></tr></tbody></table></div>
+<h4 class="sub" id="h115">검증 (Worked Example)</h4>
+<p>65세(2) + BMI 30(1) + 대수술(2) + 악성종양(2) + 과거 VTE(3) = <strong>10점</strong>, 최고위험.</p>
+<h4 class="sub" id="h116">임상 해석 및 활용</h4>
+<p>0–1 저 · 2 중 · 3–4 고 · ≥5 최고위험. 위험군에 따라 조기 거동·기계적 예방·약물 예방을 단계화.</p>
+<h4 class="sub" id="h117">트윈 구현 및 데이터 소싱</h4>
+<ul><li>구현: <code>twin/risk/inpatient.py::caprini_vte</code>. 나이·BMI·문제목록은 자동 소싱. <strong>석고·응고인자 등 일부는 HIS 데이터모델 확장 대기</strong> — 미포함 시 점수 과소평가 가능성을 화면에 표면화(임상 입력 시 점수 상향).</li></ul>
+<h4 class="sub" id="h118">한계</h4>
+<ul><li>일부 인자의 HIS 미보유로 부분 산출. 최종 예방 결정은 출혈 위험과 함께 개별 판단.</li></ul>
+<h4 class="sub" id="h119">참고문헌</h4>
+<ol><li>Caprini JA. *Dis Mon* 2005. (가족력 VTE = 3점: txtrial PDF · StatPearls 다출처 정합)</li></ol>
+<hr>
+<h3 id="h120" class="item-title">4.3 Wells PE — 폐색전 사전확률</h3>
+<h4 class="sub" id="h121">초록</h4>
+<p>Wells PE 점수는 폐색전(PE)의 검사 전 확률을 계층화하여 D-dimer·영상검사 전략을 안내한다.</p>
+<h4 class="sub" id="h122">방법 — 수식 및 변수 정의</h4>
+<p>고정 가점(최대 12.5점):</p>
+<div class="tbl-wrap"><table><thead><tr><th>점수</th><th>인자</th></tr></thead><tbody><tr><td>3</td><td>임상적 DVT 징후</td></tr><tr><td>3</td><td>PE가 가장 유력한 진단</td></tr><tr><td>1.5</td><td>심박수 &gt;100</td></tr><tr><td>1.5</td><td>부동/수술(≤4주)</td></tr><tr><td>1.5</td><td>과거 PE/DVT</td></tr><tr><td>1</td><td>객혈</td></tr><tr><td>1</td><td>활동성 암</td></tr></tbody></table></div>
+<h4 class="sub" id="h123">임상 해석 및 활용</h4>
+<ul><li>3단계: 저(0–1) / 중(2–6) / 고(≥7).</li><li>2단계: ≤4 = PE 낮음(D-dimer 음성 시 배제 가능) / &gt;4 = PE 높음(영상).</li></ul>
+<h4 class="sub" id="h124">트윈 구현 및 한계</h4>
+<ul><li>구현: <code>twin/risk/wells.py::wells_pe</code>. 임상 인자(DVT 징후·&quot;PE 최우선&quot;)는 임상 입력 의존. 사전확률 도구로, 확진은 영상.</li></ul>
+<h4 class="sub" id="h125">참고문헌</h4>
+<ol><li>Wells PS, et al. *Ann Intern Med* 2000 / *Thromb Haemost* 2000.</li></ol>
+<hr>
+<h3 id="h126" class="item-title">4.4 Wells DVT — 심부정맥혈전 사전확률</h3>
+<h4 class="sub" id="h127">초록</h4>
+<p>Wells DVT 점수는 심부정맥혈전(DVT)의 검사 전 확률을 계층화하여 압박초음파·D-dimer 전략을 안내한다.</p>
+<h4 class="sub" id="h128">방법 — 수식 및 변수 정의</h4>
+<p>각 +1점(대체진단이 동등 이상 유력하면 −2점):</p>
+<p>활동성 암 · 하지 마비/부동 · 최근(≤12주) 와상/대수술 · 심부정맥 주행 압통 · 다리 전체 부종 · 종아리 둘레 반대측 대비 &gt;3cm · 함요부종 · 측부표재정맥 · 과거 DVT.</p>
+<h4 class="sub" id="h129">임상 해석 및 활용</h4>
+<ul><li>3단계: 저(≤0) / 중(1–2) / 고(≥3).</li><li>2단계: &lt;2 = unlikely / ≥2 = likely(압박초음파).</li></ul>
+<h4 class="sub" id="h130">트윈 구현 및 한계</h4>
+<ul><li>구현: <code>twin/risk/wells.py::wells_dvt</code>. 활동성 암·과거 DVT는 자동 소싱, 이학적 인자는 임상 입력. 확진은 초음파.</li></ul>
+<h4 class="sub" id="h131">참고문헌</h4>
+<ol><li>Wells PS, et al. *Lancet* 1997 / *NEJM* 2003.</li></ol>
+<hr>
+<h3 id="h132" class="item-title">4.5 PESI · sPESI — 확진 폐색전 30일 사망 위험</h3>
+<h4 class="sub" id="h133">초록</h4>
+<p>PESI(Pulmonary Embolism Severity Index)와 단순화판 sPESI는 <strong>확진 급성 PE</strong> 환자의 30일 사망 위험을 계층화하여 외래 치료 가능성과 입원·모니터링 강도를 안내한다. Wells(4.3)가 *진단 전 사전확률*이라면 PESI/sPESI는 *확진 후 예후* 도구다.</p>
+<h4 class="sub" id="h134">방법 — 수식 및 변수 정의</h4>
+<p><strong>PESI</strong>(Aujesky 2005, 가중 합):</p>
+<div class="tbl-wrap"><table><thead><tr><th>점수</th><th>인자</th></tr></thead><tbody><tr><td>나이(세)</td><td>연령 그대로 가점</td></tr><tr><td>+10</td><td>남성</td></tr><tr><td>+30</td><td>암</td></tr><tr><td>+10</td><td>심부전</td></tr><tr><td>+10</td><td>만성폐질환</td></tr><tr><td>+20</td><td>HR ≥110</td></tr><tr><td>+30</td><td>SBP &lt;100</td></tr><tr><td>+20</td><td>RR ≥30</td></tr><tr><td>+20</td><td>체온 &lt;36℃</td></tr><tr><td>+60</td><td>의식변화</td></tr><tr><td>+20</td><td>SpO2 &lt;90%</td></tr></tbody></table></div>
+<p><strong>sPESI</strong>(Jiménez 2010, 각 1점·max 6): 나이&gt;80 · 암 병력 · 만성 심폐질환(심부전 또는 만성폐질환) · HR≥110 · SBP&lt;100 · SpO2&lt;90%.</p>
+<h4 class="sub" id="h135">검증 (Worked Example)</h4>
+<p>70세 남·암·심부전·만성폐질환·HR115·SBP95·RR32·35.5℃·의식변화·SpO2 88 → 70+10+30+10+10+20+30+20+20+60+20 = <strong>300점, V등급</strong>(테스트 인코딩·회귀 고정).</p>
+<h4 class="sub" id="h136">임상 해석 및 활용</h4>
+<ul><li>PESI 등급(30일 사망률, MDCalc 유도+검증 코호트 범위): I ≤65(0.0–1.6%) · II 66–85(1.7–3.5%) · III 86–105(3.2–7.1%) · IV 106–125(4.0–11.4%) · V &gt;125(10.0–24.5%). I–II는 외래 치료 고려.</li><li>sPESI: 0 = 저위험(30일 사망 1.0%·유도 / 1.1%·RIETE 검증) · ≥1 = 고위험(10.9% / 8.9%).</li></ul>
+<h4 class="sub" id="h137">트윈 구현 및 한계</h4>
+<ul><li>구현: <code>twin/risk/pe_severity.py::pesi/spesi</code> · <code>/patients/{id}/pe-severity</code>. 나이·성별·문제목록(암·심부전· 만성폐)·의식(GCS/ACVPU)·활력(HR/SBP/RR/체온/SpO2, 동의 게이트) 자동 소싱 + 오버라이드.</li><li>결측 활력은 0(미충족) 처리하되 missingInputs로 <strong>과소평가 가능</strong>을 표면화. 확진 PE 대상(사전확률은 Wells).</li></ul>
+<h4 class="sub" id="h138">참고문헌</h4>
+<ol><li>Aujesky D, et al. Derivation and validation of a prognostic model for pulmonary embolism. *Am J Respir Crit Care Med* 2005;172:1041-6.</li><li>Jiménez D, et al. Simplification of the pulmonary embolism severity index. *Arch Intern Med* 2010;170:1383-9.</li><li>MDCalc — Pulmonary Embolism Severity Index (PESI): https://www.mdcalc.com/calc/1304/pulmonary-embolism-severity-index-pesi</li></ol>
+<hr>
+<h3 id="h139" class="item-title">4.6 급성 PE 임상분류 Category A–E — 2026 AHA/ACC</h3>
+<h4 class="sub" id="h140">초록</h4>
+<p>2026 AHA/ACC 급성 PE 가이드라인(첫 미국 통합판)은 기존 massive/submassive 이분법을 폐기하고, 중증도 점수·심폐기능(트로포닌·우심실)·혈역학을 통합한 <strong>임상분류 Category A–E</strong>를 도입했다. 트윈은 sPESI/PESI 자동 산출과 연계해 분류를 제시하고, 혈역학·바이오마커는 임상 입력에 위임한다.</p>
+<h4 class="sub" id="h141">방법 — 분류 기준</h4>
+<div class="tbl-wrap"><table><thead><tr><th>분류</th><th>기준</th><th>처분(요지)</th></tr></thead><tbody><tr><td><strong>A</strong></td><td>무증상 우연발견</td><td>응급실 귀가 고려</td></tr><tr><td><strong>B</strong></td><td>증상 + 저중증(PESI I–II / sPESI 0 / Hestia 0)</td><td>조기퇴원·외래 합리적</td></tr><tr><td><strong>C</strong></td><td>고중증(PESI III–V / sPESI≥1 / Hestia≥1) — C1 트로포닌·RV 둘 다 음성 / C2 1개 양성 / C3 둘 다 양성</td><td>입원 · 24–72h 관찰</td></tr><tr><td><strong>D</strong></td><td>초기 심폐부전 — D1 일과성 저혈압 / D2 +관류저하(젖산↑·AKI·핍뇨)</td><td>입원 · 혈역학 지원 · 카테터/기계적 치료 고려 가능</td></tr><tr><td><strong>E</strong></td><td>심폐부전 — E1 지속 저혈압(승압제 반응) / E2 불응성 쇼크·심정지</td><td>고급 치료 권고 · E2 VA-ECMO 고려</td></tr><tr><td><strong>R</strong></td><td>호흡 수식어(저산소·빈호흡·산소요구↑) — B–E에 부가</td><td>—</td></tr></tbody></table></div>
+<h4 class="sub" id="h142">임상 해석 및 활용</h4>
+<ul><li>분류의 축은 해부학적 혈전 부담이 아니라 <strong>생리학적 영향</strong>(중증도·심폐기능·혈역학)이다.</li><li>트윈 fail-safe: 혈역학(D/E)·트로포닌·RV·증상 여부는 <strong>임상 입력</strong>(자동 추정 금지) · 중증도 점수 미상이면 분류 미산출 · C 서브분류는 트로포닌·RV <strong>둘 다 평가된 경우에만</strong> C1 부여(과소분류 방지) · SBP&lt;90 관측 시 D/E 감별 입력 요구를 표면화.</li></ul>
+<h4 class="sub" id="h143">트윈 구현 및 한계</h4>
+<ul><li>구현: <code>twin/risk/pe_severity.py::pe_category</code> · <code>/patients/{id}/pe-severity</code> · 웹 <code>PeSeverityCard</code>.</li><li>처치 권고(혈전용해·카테터·ECMO 등)는 요지 전사 — <strong>원문 가이드라인이 우선</strong>한다. Hestia 기준은 미구현 (sPESI/PESI 경로로 충분·필요 시 확장).</li></ul>
+<h4 class="sub" id="h144">참고문헌</h4>
+<ol><li>2026 AHA/ACC/ACCP/ACEP/CHEST/SCAI/SHM/SIR/SVM/SVN Guideline for the Evaluation and Management of Acute Pulmonary Embolism in Adults. *Circulation* 2026. https://www.ahajournals.org/doi/10.1161/CIR.0000000000001415</li><li>2026 Acute Pulmonary Embolism Guideline-at-a-Glance. *JACC*. https://www.jacc.org/doi/10.1016/j.jacc.2025.12.023</li></ol></section><section id="sec-05-early-warning" class="paper"><h2 id="h145" class="paper-title">논문 5 — 입원 조기경보 · 섬망</h2>
+<blockquote><a href="#sec-00-index">← 색인</a> · 정본: <span class="doc-ref">clinical-algorithm-spec §5</span></blockquote>
+<hr>
+<h3 id="h146" class="item-title">5.1 NEWS2 — 국가 조기경보점수 2</h3>
+<h4 class="sub" id="h147">초록</h4>
+<p>NEWS2(National Early Warning Score 2, Royal College of Physicians 2017)는 활력징후를 결정적 표에 따라 가중 합산하여 임상 악화를 조기에 포착하는 표준 조기경보점수다. 트윈은 7개 파라미터 표·밴드·red flag를 구현하고, 의식은 HIS ACVPU를 소비한다.</p>
+<h4 class="sub" id="h148">배경 및 임상적 근거</h4>
+<p>활력 이상은 심정지·중환자실 이송에 선행한다. NEWS2는 표준화된 집계로 병동 에스컬레이션을 촉진하며, NEWS1 대비 SpO₂ Scale 2(만성 고탄산혈증)와 ACVPU 의식을 개선하였다.</p>
+<h4 class="sub" id="h149">방법 — 수식 및 변수 정의</h4>
+<p>각 파라미터를 0–3점으로 채점 후 합산:</p>
+<div class="tbl-wrap"><table><thead><tr><th>파라미터</th><th>3</th><th>2</th><th>1</th><th>0</th><th>1</th><th>2</th><th>3</th></tr></thead><tbody><tr><td>호흡수(/분)</td><td>≤8</td><td></td><td>9–11</td><td>12–20</td><td></td><td>21–24</td><td>≥25</td></tr><tr><td>SpO₂ Scale 1(%)</td><td>≤91</td><td>92–93</td><td>94–95</td><td>≥96</td><td></td><td></td><td></td></tr><tr><td>산소 보충</td><td></td><td>있음</td><td></td><td>없음(공기)</td><td></td><td></td><td></td></tr><tr><td>수축기혈압(mmHg)</td><td>≤90</td><td>91–100</td><td>101–110</td><td>111–219</td><td></td><td></td><td>≥220</td></tr><tr><td>맥박(/분)</td><td>≤40</td><td></td><td>41–50</td><td>51–90</td><td>91–110</td><td>111–130</td><td>≥131</td></tr><tr><td>체온(℃)</td><td>≤35.0</td><td></td><td>35.1–36.0</td><td>36.1–38.0</td><td>38.1–39.0</td><td>≥39.1</td><td></td></tr><tr><td>의식(ACVPU)</td><td></td><td></td><td></td><td>Alert</td><td></td><td></td><td>C·V·P·U</td></tr></tbody></table></div>
+<ul><li>SpO₂ Scale 2는 만성 고탄산혈증(목표 88–92%) 환자에 별도 적용.</li></ul>
+<h4 class="sub" id="h150">임상 해석 및 활용</h4>
+<ul><li>총점 0 = 일상 관찰 · 1–4 = 저위험 · <strong>단일 파라미터 3점</strong> = 저~중(검토) · 5–6 = 중위험(긴급 검토) · <strong>≥7 = 고위험</strong>(응급 평가·중증치료 고려).</li><li>병동 에스컬레이션 프로토콜의 트리거로 활용.</li></ul>
+<h4 class="sub" id="h151">검증 및 데이터 소싱</h4>
+<ul><li>구현: <code>twin/risk/news2.py::news2_score</code>(결정적 표). 의식은 HIS ACVPU(LOINC 80288-4) 소비. HIS EWS와 교차검증(불일치 시 경고).</li></ul>
+<h4 class="sub" id="h152">한계</h4>
+<ul><li>임신·소아·척수손상 등 특수 상황은 별도 판단. 산소/의식 미입력 시 가정값을 표기(과소평가 방지).</li></ul>
+<h4 class="sub" id="h153">참고문헌</h4>
+<ol><li>Royal College of Physicians. National Early Warning Score (NEWS) 2. London: RCP, 2017.</li></ol>
+<hr>
+<h3 id="h154" class="item-title">5.2 AWOL — 섬망 위험(입원 시점)</h3>
+<h4 class="sub" id="h155">초록</h4>
+<p>AWOL 도구는 입원 시점에 간단한 4개 항목으로 섬망 발생 위험을 계층화하여 예방 번들 적용을 안내한다.</p>
+<h4 class="sub" id="h156">방법 — 수식 및 변수 정의</h4>
+<p>각 1점(최대 4점):</p>
+<div class="tbl-wrap"><table><thead><tr><th>약어</th><th>항목</th></tr></thead><tbody><tr><td>A — Age</td><td>연령 ≥80</td></tr><tr><td>W — World</td><td>&#x27;WORLD&#x27; 거꾸로 철자하기 실패</td></tr><tr><td>O — Orientation</td><td>장소 지남력 저하</td></tr><tr><td>L — iLlness</td><td>중등도 이상 질병 중증도(간호 평가)</td></tr></tbody></table></div>
+<h4 class="sub" id="h157">임상 해석 및 활용</h4>
+<p>점수별 섬망 발생률: 0 = 2% · 1 = 4% · 2 = 14% · 3 = 20% · 4 = 64%. <strong>≥3 = 고위험</strong> → 섬망 예방 번들(수면·감각· 탈수·약물 검토).</p>
+<h4 class="sub" id="h158">트윈 구현 및 한계</h4>
+<ul><li>구현: <code>twin/risk/inpatient.py::awol_delirium</code>. 인지 항목(철자·지남력)은 간호 평가 입력에 의존.</li></ul>
+<h4 class="sub" id="h159">참고문헌</h4>
+<ol><li>Douglas VC, et al. The AWOL tool. *J Hosp Med* 2013.</li></ol></section><section id="sec-06-liver" class="paper"><h2 id="h160" class="paper-title">논문 6 — 간질환 (섬유화 선별 · 중증도 · 등급)</h2>
+<blockquote><a href="#sec-00-index">← 색인</a> · 정본: <span class="doc-ref">clinical-algorithm-spec §6</span> 비침습 섬유화 선별(FIB-4·APRI)과 말기 간질환 중증도(MELD 3.0·MELD-Na)·간경변 등급(Child-Pugh). HIS가 계산한 Child-Pugh·MELD는 authoritative로 우선 소비하고 트윈 파생값은 병기·불일치 경고한다.</blockquote>
+<hr>
+<h3 id="h161" class="item-title">6.1 FIB-4 — 간섬유화 지수</h3>
+<h4 class="sub" id="h162">초록</h4>
+<p>FIB-4는 연령·AST·ALT·혈소판만으로 진행성 간섬유화를 선별하는 비침습 지수로, 피팅 계수 없는 순수 산술식이다.</p>
+<h4 class="sub" id="h163">방법 — 수식 및 변수 정의</h4>
+<pre class="formula"><code>FIB-4 = (연령 × AST[U/L]) / (혈소판[10⁹/L] × √ALT[U/L])</code></pre>
+<h4 class="sub" id="h164">검증 (Worked Example)</h4>
+<p>연령 60 · AST 50 · ALT 30 · 혈소판 150 → <strong>3.65</strong>, 고위험.</p>
+<h4 class="sub" id="h165">임상 해석 및 활용</h4>
+<p>NAFLD/MASLD(AGA Clinical Care Pathway 2021): &lt;1.3 저(진행성 섬유화 배제·NPV ~90%) · 1.3–2.67 미결정 ·</p>
+<blockquote>2.67 고. <strong>≥65세는 저위험 컷오프 2.0</strong>(연령 위양성 보정). 원 컷오프 1.45/3.25는 HCV/HIV 맥락.</blockquote>
+<h4 class="sub" id="h166">트윈 구현 및 데이터 소싱</h4>
+<ul><li>구현: <code>twin/risk/liver.py::fib4</code>. AST·ALT·혈소판을 HIS에서 소싱(혈소판 미가용 시 산출 불가 표기).</li></ul>
+<h4 class="sub" id="h167">한계</h4>
+<ul><li>급성 간염·연령 극단에서 위양성. 확진 아님(선별). 미결정 구간은 추가 검사(탄력초음파 등).</li></ul>
+<h4 class="sub" id="h168">참고문헌</h4>
+<ol><li>Sterling RK, et al. *Hepatology* 2006. · AGA Clinical Care Pathway 2021.</li></ol>
+<hr>
+<h3 id="h169" class="item-title">6.2 APRI — AST-혈소판 비 지수</h3>
+<h4 class="sub" id="h170">초록</h4>
+<p>APRI는 AST와 혈소판만으로 유의 섬유화·간경변을 선별하는 순수 산술식이다. FIB-4와 병용 시 일치도로 신뢰도가 향상된다.</p>
+<h4 class="sub" id="h171">방법 — 수식 및 변수 정의</h4>
+<pre class="formula"><code>APRI = (AST / AST 정상상한[40 IU/L]) / 혈소판[10⁹/L] × 100</code></pre>
+<h4 class="sub" id="h172">검증 (Worked Example)</h4>
+<p>AST 120 · 혈소판 100 → <strong>3.0</strong>, 고위험(간경변 시사).</p>
+<h4 class="sub" id="h173">임상 해석 및 활용</h4>
+<p>&lt;0.5 유의섬유화 배제 · 0.5–1.5 미결정 · &gt;1.5 유의섬유화(&gt;2.0 간경변). WHO 간염 지침에서 자원 제한 환경 선별로 활용.</p>
+<h4 class="sub" id="h174">트윈 구현 및 한계</h4>
+<ul><li>구현: <code>twin/risk/liver.py::apri</code>. AST ULN 40 IU/L 기준. 선별 도구(확진 아님).</li></ul>
+<h4 class="sub" id="h175">참고문헌</h4>
+<ol><li>Wai CT, et al. *Hepatology* 2003. · WHO 간염 지침.</li></ol>
+<hr>
+<h3 id="h176" class="item-title">6.3 MELD 3.0 — 말기 간질환 (2021 · 현 UNOS 표준, primary)</h3>
+<h4 class="sub" id="h177">초록</h4>
+<p>MELD 3.0은 말기 간질환 중증도와 이식 배분 우선순위의 현행 표준(UNOS 2023)이다. MELD-Na 대비 성별·알부민· 상호작용 항을 추가하여 정밀도와 성별 격차 보정을 개선하였다. 트윈의 <strong>primary</strong> 간질환 중증도 지표다.</p>
+<h4 class="sub" id="h178">방법 — 수식 및 변수 정의</h4>
+<pre class="formula"><code>MELD 3.0 = round(
+    1.33·(여성) + 4.56·ln(빌리루빈) + 0.82·(137−Na) − 0.24·(137−Na)·ln(빌리루빈)
+    + 9.09·ln(INR) + 11.14·ln(Cr) + 1.85·(3.5−알부민) − 1.83·(3.5−알부민)·ln(Cr) + 6
+)</code></pre>
+<ul><li>경계: 빌리루빈·INR·Cr ≥1.0 · <strong>Cr 상한 3.0</strong>(주 2회 이상 투석 → 3.0) · Na 125–137 · 알부민 1.5–3.5. 상한 40.</li></ul>
+<h4 class="sub" id="h179">검증 (Worked Example)</h4>
+<p>여성 · 빌리루빈 3.0 · INR 1.5 · Cr 1.2 · Na 130 · 알부민 3.0 → <strong>23</strong>(남성 동일 조건 → 21).</p>
+<h4 class="sub" id="h180">트윈 구현 및 데이터 소싱</h4>
+<ul><li>구현: <code>twin/risk/liver.py::meld3</code>. <strong>성별 불명 → None</strong>(fail-safe). 검사·성별을 HIS에서 소싱.</li></ul>
+<h4 class="sub" id="h181">임상 해석 및 활용</h4>
+<p>20 이상 이식 평가·30 이상 고위험. 이식 배분·중증도 추적. HIS 계산 MELD가 있으면 authoritative 우선 소비.</p>
+<h4 class="sub" id="h182">한계</h4>
+<ul><li>급성 변동·검사 결측 시 해석 주의. 이식 배분 규정은 기관·기간에 따라 갱신될 수 있어 최신 OPTN 정책 확인.</li></ul>
+<h4 class="sub" id="h183">참고문헌</h4>
+<ol><li>Kim WR, et al. MELD 3.0. *Gastroenterology* 2021. · OPTN 2023 배분 정책.</li></ol>
+<hr>
+<h3 id="h184" class="item-title">6.4 MELD-Na — 말기 간질환 (2016 OPTN, 레거시·참고)</h3>
+<h4 class="sub" id="h185">초록</h4>
+<p>MELD-Na는 나트륨을 반영한 이전 세대 MELD로, 트윈은 참고용 병기로만 유지한다(primary는 MELD 3.0).</p>
+<h4 class="sub" id="h186">방법 — 수식 및 변수 정의</h4>
+<pre class="formula"><code>MELD = 0.957·ln(Cr) + 0.378·ln(빌리루빈) + 1.120·ln(INR) + 0.6431,  ×10 반올림</code></pre>
+<ul><li>경계: Cr·빌리루빈·INR &lt;1.0 → 1.0 · Cr 최대 4.0(주 2회 이상 투석 → 4.0) · Na 125–137 클램프.</li><li>MELD &gt;11이면 나트륨 보정:</li></ul>
+<pre class="formula"><code>MELD-Na = MELD + 1.32·(137−Na) − 0.033·MELD·(137−Na)</code></pre>
+<ul><li>최종 상한 40.</li></ul>
+<h4 class="sub" id="h187">검증 (Worked Example)</h4>
+<p>빌리루빈 3.0 · INR 1.5 · Cr 1.2 · Na 130 → base 17 → <strong>MELD-Na 22</strong>(3개월 사망률 ~19.6%).</p>
+<h4 class="sub" id="h188">임상 해석 및 활용</h4>
+<p>구간별 3개월 사망률: ≤9 = 1.9% · 10–19 = 6.0% · 20–29 = 19.6% · 30–39 = 52.6% · ≥40 = 71.3%.</p>
+<h4 class="sub" id="h189">트윈 구현 및 한계</h4>
+<ul><li>구현: <code>twin/risk/liver.py::meld_na</code>. MELD 3.0(알부민·성별)은 미반영 — primary는 §6.3.</li></ul>
+<h4 class="sub" id="h190">참고문헌</h4>
+<ol><li>Kamath PS, et al. *Hepatology* 2001(MELD). · Kim WR, et al. *NEJM* 2008 / OPTN 2016(Na 보정). · Wiesner R, et al. *Gastroenterology* 2003(사망률).</li></ol>
+<hr>
+<h3 id="h191" class="item-title">6.5 Child-Pugh — 간경변 중증도 등급</h3>
+<h4 class="sub" id="h192">초록</h4>
+<p>Child-Pugh는 5개 항목으로 간경변 중증도를 A/B/C로 등급화하는 고전적 도구로, 예후·주술기 위험 평가에 활용 된다.</p>
+<h4 class="sub" id="h193">방법 — 수식 및 변수 정의</h4>
+<p>각 1–3점 합산(5–15):</p>
+<div class="tbl-wrap"><table><thead><tr><th>항목</th><th>1점</th><th>2점</th><th>3점</th></tr></thead><tbody><tr><td>총빌리루빈(mg/dL)</td><td>&lt;2</td><td>2–3</td><td>&gt;3</td></tr><tr><td>알부민(g/dL)</td><td>&gt;3.5</td><td>2.8–3.5</td><td>&lt;2.8</td></tr><tr><td>INR</td><td>&lt;1.7</td><td>1.7–2.3</td><td>&gt;2.3</td></tr><tr><td>복수</td><td>없음</td><td>경도</td><td>중등도</td></tr><tr><td>간성뇌증</td><td>없음</td><td>grade 1–2</td><td>grade 3–4</td></tr></tbody></table></div>
+<h4 class="sub" id="h194">검증 (Worked Example)</h4>
+<p>빌리루빈 2.5(2) + 알부민 3.0(2) + INR 1.8(2) + 복수 경도(2) + 뇌증 없음(1) = <strong>9점</strong> → Class B.</p>
+<h4 class="sub" id="h195">임상 해석 및 활용</h4>
+<p>Class A(5–6) · B(7–9) · C(10–15). 1년 생존 ~100/80/45% · 복부수술 주술기 사망 10/30/70–80%.</p>
+<h4 class="sub" id="h196">트윈 구현 및 데이터 소싱</h4>
+<ul><li>구현: <code>twin/risk/liver.py::child_pugh</code>. <strong>HIS 계산 Child-Pugh를 authoritative로 우선 소비</strong>(§8), 트윈 파생값은 병기·불일치 경고. 간성뇌증 등급은 HIS 미보유 시 Child-Pugh 권위 소비로 우회.</li></ul>
+<h4 class="sub" id="h197">한계</h4>
+<ul><li>복수·뇌증은 주관적 요소 포함. 급성 악화 시 재평가.</li></ul>
+<h4 class="sub" id="h198">참고문헌</h4>
+<ol><li>Pugh RNH, et al. *Br J Surg* 1973. · 생존 StatPearls(NBK542308).</li></ol></section><section id="sec-07-pneumonia" class="paper"><h2 id="h199" class="paper-title">논문 7 — 폐렴 중증도</h2>
+<blockquote><a href="#sec-00-index">← 색인</a> · 정본: <span class="doc-ref">clinical-algorithm-spec §7</span></blockquote>
+<hr>
+<h3 id="h200" class="item-title">7.1 CURB-65 — 지역사회획득폐렴(CAP) 중증도</h3>
+<h4 class="sub" id="h201">초록</h4>
+<p>CURB-65는 지역사회획득폐렴(CAP) 환자의 30일 사망 위험을 5개 항목으로 계층화하여 입원/외래·중환자 처분을 안내하는 표준 중증도 도구다.</p>
+<h4 class="sub" id="h202">배경 및 임상적 근거</h4>
+<p>CAP의 초기 처분(외래 치료 대 입원 대 중환자실)은 예후에 직접적이다. CURB-65는 간단한 임상·검사 인자만으로 사망 위험을 계층화하여 처분 결정을 보조한다.</p>
+<h4 class="sub" id="h203">방법 — 수식 및 변수 정의</h4>
+<p>각 1점(최대 5점):</p>
+<div class="tbl-wrap"><table><thead><tr><th>약어</th><th>항목</th></tr></thead><tbody><tr><td>C — Confusion</td><td>착란(급성)</td></tr><tr><td>U — Urea</td><td>요소 상승(BUN &gt;19 mg/dL 또는 urea &gt;7 mmol/L)</td></tr><tr><td>R — Respiratory rate</td><td>호흡수 ≥30/분</td></tr><tr><td>B — Blood pressure</td><td>SBP &lt;90 또는 DBP ≤60 mmHg</td></tr><tr><td>65 — Age</td><td>연령 ≥65</td></tr></tbody></table></div>
+<h4 class="sub" id="h204">임상 해석 및 활용</h4>
+<p>(MDCalc 위험군)</p>
+<ul><li><strong>0–1 저위험</strong>: 30일 사망 ~1.5% → 외래 치료 고려.</li><li><strong>2 중위험</strong>: ~9.2% → 입원 또는 관찰.</li><li><strong>≥3 고위험</strong>: ~22% → 입원, 4–5점은 중환자실 평가.</li></ul>
+<h4 class="sub" id="h205">트윈 구현 및 데이터 소싱</h4>
+<ul><li>구현: <code>twin/risk/pneumonia.py::curb65</code>. <strong>착란</strong>은 HIS GCS(LOINC 9269-2, &lt;15)/ACVPU(80288-4, ≠Alert)· 문제목록에서 자동 감지. 요소·활력·연령은 HIS에서 소싱. 결측 인자는 <code>missingInputs</code>로 표면화.</li></ul>
+<h4 class="sub" id="h206">한계</h4>
+<ul><li>사회적 요인(자가 돌봄 가능성)·저산소증은 미반영 → 임상 판단으로 보완. CRB-65(검사 없이)는 별도. 처분은 개별 상황을 함께 고려.</li></ul>
+<h4 class="sub" id="h207">참고문헌</h4>
+<ol><li>Lim WS, et al. *Thorax* 2003. · 사망률/처분 MDCalc.</li></ol></section><section id="sec-08-gi-bleed" class="paper"><h2 id="h208" class="paper-title">논문 8 — 소화기 출혈</h2>
+<blockquote><a href="#sec-00-index">← 색인</a> · 정본: <span class="doc-ref">clinical-algorithm-spec §8</span></blockquote>
+<hr>
+<h3 id="h209" class="item-title">8.1 Glasgow-Blatchford Score (GBS) — 상부위장관 출혈 위험</h3>
+<h4 class="sub" id="h210">초록</h4>
+<p>GBS는 상부위장관 출혈 환자에서 병원 기반 개입(내시경 치료·수혈·수술) 또는 사망 위험을 내시경 없이 검사·활력·병력만으로 계층화하는 표준 도구다. 0–1점 저위험군은 외래 관리가 가능함이 다기관 국제 연구로 검증되었다.</p>
+<h4 class="sub" id="h211">배경 및 임상적 근거</h4>
+<p>상부위장관 출혈의 초기 처분(외래 대 입원·내시경 시기)은 자원과 예후에 직결된다. GBS는 내시경 소견을 요구하는 Rockall과 달리 <strong>입원 전 시점에 산출 가능</strong>하며, 개입 필요 예측에서 우수한 성능이 반복 검증되었다(Stanley BMJ 2017, 6개국 3,012명 — AUROC 0.86, 개입/사망 예측서 AIMS65·Rockall 대비 우월).</p>
+<h4 class="sub" id="h212">방법 — 수식 및 변수 정의</h4>
+<p>가산 점수(최대 23점):</p>
+<div class="tbl-wrap"><table><thead><tr><th>항목</th><th>밴드</th><th>점수</th></tr></thead><tbody><tr><td>혈중 요소(mmol/L)</td><td>6.5–7.9 / 8.0–9.9 / 10.0–24.9 / ≥25</td><td>2 / 3 / 4 / 6</td></tr><tr><td>혈색소 — 남(g/dL)</td><td>12.0–12.9 / 10.0–11.9 / &lt;10.0</td><td>1 / 3 / 6</td></tr><tr><td>혈색소 — 여(g/dL)</td><td>10.0–11.9 / &lt;10.0</td><td>1 / 6</td></tr><tr><td>수축기혈압(mmHg)</td><td>100–109 / 90–99 / &lt;90</td><td>1 / 2 / 3</td></tr><tr><td>맥박 ≥100/분</td><td>—</td><td>1</td></tr><tr><td>흑색변</td><td>—</td><td>1</td></tr><tr><td>실신</td><td>—</td><td>2</td></tr><tr><td>간질환 병력</td><td>—</td><td>2</td></tr><tr><td>심부전</td><td>—</td><td>2</td></tr></tbody></table></div>
+<p>※ 한국 검사 BUN(mg/dL)은 urea(mmol/L) = BUN × 0.357 환산.</p>
+<h4 class="sub" id="h213">임상 해석 및 활용</h4>
+<ul><li><strong>0–1점 저위험</strong>: 외래 관리 가능(입원·내시경 불요 가능성 높음 — Stanley 2017·NICE CG141).</li><li><strong>중간(2–6)</strong>: 입원 평가·내시경 시기 임상 판단.</li><li><strong>고위험(≥7)</strong>: 조기 내시경·수혈 등 개입 가능성 높음.</li></ul>
+<h4 class="sub" id="h214">트윈 구현</h4>
+<p><code>twin/risk/gi_bleed.py::glasgow_blatchford</code> · <code>/api/v1/patients/{id}/gi-bleed-risk</code>. 검사(BUN·Hb — HbA1c/적혈구지수 오염 배제 매칭)·활력(SBP/맥박·동의 게이트)·문제목록(간질환·심부전· 흑색변·실신 자동감지) 자동 소싱 + 임상 오버라이드. 성별 미상은 미산출(Hb 밴드 성별특이·침묵 폴백 금지). 결측 임상항목은 0 처리 → 과소평가 방향을 missingInputs/disclaimer로 표면화.</p>
+<h4 class="sub" id="h215">참고문헌</h4>
+<ol><li>Blatchford O, Murray WR, Blatchford M. A risk score to predict need for treatment for upper-gastrointestinal haemorrhage. *Lancet* 2000;356:1318-21. <span class="doc-ref">PubMed 검색</span></li><li>Stanley AJ, et al. Comparison of risk scoring systems for patients presenting with upper gastrointestinal bleeding: international multicentre prospective study. *BMJ* 2017;356:i6432. <span class="doc-ref">BMJ</span></li><li>NICE CG141. Acute upper gastrointestinal bleeding in over 16s: management. <span class="doc-ref">NICE</span></li></ol></section><section id="sec-09-pancreatitis" class="paper"><h2 id="h216" class="paper-title">논문 9 — 급성 췌장염</h2>
+<blockquote><a href="#sec-00-index">← 색인</a> · 정본: <span class="doc-ref">clinical-algorithm-spec §8.2</span></blockquote>
+<hr>
+<h3 id="h217" class="item-title">9.1 BISAP — 급성 췌장염 조기 사망위험</h3>
+<h4 class="sub" id="h218">초록</h4>
+<p>BISAP(Bedside Index for Severity in Acute Pancreatitis)은 급성 췌장염 입원 24시간 내의 5개 임상·검사 인자로 조기 사망 위험을 계층화한다. 약 18,000례에서 유도되고 별도 18,000례에서 검증된(AUC 0.82) 대규모 근거의 침상 지표다.</p>
+<h4 class="sub" id="h219">배경 및 임상적 근거</h4>
+<p>급성 췌장염의 중증화(장기부전·괴사)는 조기 식별 시 집중 수액·모니터링으로 예후를 바꿀 수 있다. 기존 Ranson(48시간 소요)·APACHE II(항목 과다) 대비 BISAP은 <strong>24시간 내·5항목</strong>으로 산출 가능해 조기 처분(일반병동 대 집중관찰)에 적합하다.</p>
+<h4 class="sub" id="h220">방법 — 수식 및 변수 정의</h4>
+<p>각 1점(최대 5점) — 입원 24시간 내 값:</p>
+<div class="tbl-wrap"><table><thead><tr><th>약어</th><th>항목</th></tr></thead><tbody><tr><td>B — BUN</td><td>혈중요소질소 &gt;25 mg/dL</td></tr><tr><td>I — Impaired mental status</td><td>의식변화(GCS&lt;15 — 지남력장애·기면·혼미 포함)</td></tr><tr><td>S — SIRS</td><td>전신염증반응증후군 기준 ≥2</td></tr><tr><td>A — Age</td><td>연령 &gt;60</td></tr><tr><td>P — Pleural effusion</td><td>흉수(영상)</td></tr></tbody></table></div>
+<p>SIRS 기준(ACCP/SCCM): 체온 &lt;36 또는 &gt;38℃ · 맥박 &gt;90 · 호흡수 &gt;20(또는 PaCO₂&lt;32 mmHg) · WBC &lt;4 또는 &gt;12 ×10³/µL(또는 밴드형 &gt;10%).</p>
+<h4 class="sub" id="h221">임상 해석 및 활용</h4>
+<ul><li><strong>&lt;2점 저위험</strong>: 사망 &lt;1% — 표준 관리·경과 관찰.</li><li><strong>≥3점</strong>: 사망 5–20% — 집중 모니터링·ICU 평가·적극 수액과 장기부전 감시.</li></ul>
+<h4 class="sub" id="h222">트윈 구현</h4>
+<p><code>twin/risk/pancreatitis.py::bisap</code> · <code>/api/v1/patients/{id}/pancreatitis-risk</code>. BUN·WBC(요 백혈구 에스터라제 오염 배제 매칭)·활력 3항목(SIRS·동의 게이트)·의식(HIS GCS/ACVPU SMART 소싱) 자동 + 흉수(영상)/SIRS 직접판정 임상 오버라이드. 결측 항목은 0 처리 → 과소평가 방향을 missingInputs·SIRS 평가항목수로 표면화.</p>
+<h4 class="sub" id="h223">참고문헌</h4>
+<ol><li>Wu BU, Johannes RS, Sun X, Tabak Y, Conwell DL, Banks PA. The early prediction of mortality in acute pancreatitis: a large population-based study. *Gut* 2008;57:1698-703. <span class="doc-ref">PubMed 검색</span></li><li>Bone RC, et al. ACCP/SCCM Consensus Conference: definitions for sepsis and organ failure (SIRS 기준). *Chest* 1992;101:1644-55. <span class="doc-ref">PubMed 검색</span></li></ol></section>
+</main>
+</div></body></html>

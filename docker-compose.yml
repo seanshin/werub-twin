@@ -1,0 +1,147 @@
+# 메디컬 디지털 트윈 서비스 — 배포용 Docker Compose
+# ADR-001: 분리형 별도 서비스. 기존 Hospital RUN/Orthanc/WeRU.B AI를 소비.
+# 단일 VM(15GB, GPU없음) 고려 — mem_limit로 운영 HIS 보호.
+#
+# 실행: cp .env.example .env && (값 채우기) && docker compose up -d --build
+name: twin
+
+services:
+  twin-postgres:
+    image: postgres:16-alpine
+    container_name: twin-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${TWIN_DB_USER:-twin}
+      POSTGRES_PASSWORD: ${TWIN_DB_PASSWORD:?set in .env}
+      POSTGRES_DB: ${TWIN_DB_NAME:-twin}
+    volumes:
+      - twin_pgdata:/var/lib/postgresql/data
+    networks: [twin-net]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${TWIN_DB_USER:-twin}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  twin-redis:
+    image: redis:7-alpine
+    container_name: twin-redis
+    restart: unless-stopped
+    # requirepass 강제 — SMART per-user 토큰(HIS access_token) 평문 저장이므로 인증 필수(보안).
+    # 미설정(빈 값)이면 기동 실패하도록 ${VAR:?} 사용 → 무인증 Redis로 조용히 뜨는 것 방지.
+    command: ["sh", "-c", "redis-server --requirepass \"$$TWIN_REDIS_PASSWORD\" --appendonly yes --maxmemory 200mb --maxmemory-policy noeviction"]
+    environment:
+      TWIN_REDIS_PASSWORD: ${TWIN_REDIS_PASSWORD:?TWIN_REDIS_PASSWORD 필수(무인증 Redis 금지)}
+      REDISCLI_AUTH: ${TWIN_REDIS_PASSWORD}   # healthcheck redis-cli 자동 인증(프로세스 목록 노출 방지)
+    volumes:
+      - twin_redisdata:/data
+    networks: [twin-net]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  twin-api:
+    build:
+      context: ./services/twin
+      dockerfile: Dockerfile
+    image: twin-app:latest
+    container_name: twin-api
+    restart: unless-stopped
+    # 스키마 마이그레이션 후 기동 (Alembic)
+    command: ["sh", "-c", "alembic upgrade head && uvicorn twin.main:app --host 0.0.0.0 --port 8200 --workers 2"]
+    env_file: [.env]
+    environment:
+      TWIN_ROLE: api
+    ports:
+      - "127.0.0.1:8200:8200"   # nginx 뒤에 배치
+    volumes:
+      - ./data:/app/data:ro     # Synthea 종단 합성 FHIR(P5-1 시계열 검증, 비PHI)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # 호스트 pm2 HIS(:4000) 접근
+    depends_on:
+      twin-postgres: {condition: service_healthy}
+      twin-redis: {condition: service_healthy}
+    networks: [twin-net]
+    # 768m: R2 영상 메시 스테이징(CT→NIfTI 변환)이 numpy/nibabel 임포트+볼륨으로 메모리 버스트.
+    # 512m에선 변환 피크가 uvicorn과 겹쳐 cgroup OOM 위험(변환은 lean·메모리바운드이나 임포트 바닥 존재).
+    # 호스트 15GB·여유 9GB라 HIS 보호 마진 충분.
+    mem_limit: 768m
+
+  twin-worker:
+    image: twin-app:latest
+    container_name: twin-worker
+    restart: unless-stopped
+    command: ["python", "-m", "twin.worker"]
+    env_file: [.env]
+    environment:
+      TWIN_ROLE: worker
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      twin-api: {condition: service_started}
+      twin-postgres: {condition: service_healthy}
+      twin-redis: {condition: service_healthy}
+    networks: [twin-net]
+    mem_limit: 1g   # SimPy 시뮬 잡 (버스트)
+    healthcheck:
+      disable: true   # 워커는 HTTP 포트 없음 — 이미지 상속 healthcheck(:8200) 비활성화
+
+  twin-web:
+    build:
+      context: ./services/twin-web
+      dockerfile: Dockerfile
+    container_name: twin-web
+    restart: unless-stopped
+    environment:
+      # 서버사이드 프록시: 브라우저는 동일출처 /api/twin/* 호출, Next 서버가 키 주입
+      TWIN_API_INTERNAL: http://twin-api:8200
+      TWIN_API_KEY: ${TWIN_API_KEY:?set in .env}
+      # 접근 게이트 — HIS launch 토큰 검증(주) + 비밀번호 로그인(보조). 둘 다 미설정 시 fail-closed.
+      TWIN_LAUNCH_SECRET: ${TWIN_LAUNCH_SECRET:-}   # HIS와 공유(HMAC 서명 키)
+      TWIN_WEB_PASSWORD: ${TWIN_WEB_PASSWORD:-}      # 관리자/데모 로그인(선택)
+      # SMART on FHIR (A4-2) — confidential client. secret은 서버 .env에만.
+      TWIN_SMART_CLIENT_ID: ${TWIN_SMART_CLIENT_ID:-twin-weve-smart}
+      TWIN_SMART_CLIENT_SECRET: ${TWIN_SMART_CLIENT_SECRET:-}
+      TWIN_PUBLIC_BASE: ${TWIN_PUBLIC_BASE:-https://twin.example.org}
+      TWIN_SMART_SCOPE: ${TWIN_SMART_SCOPE:-}
+      TWIN_SMART_ISS_ALLOW: ${TWIN_SMART_ISS_ALLOW:-his.example.org}   # 신뢰 issuer 호스트(SSRF 차단)
+      TWIN_REDIS_URL: ${TWIN_REDIS_URL:-redis://twin-redis:6379/0}    # SMART per-user 토큰 저장(write-back)
+    ports:
+      - "127.0.0.1:3500:3000"
+    depends_on:
+      twin-api: {condition: service_started}
+    networks: [twin-net]
+    mem_limit: 512m
+    profiles: ["web"]   # 백엔드만 먼저 띄우려면 web 프로파일 생략 가능
+
+  # SOUP-18 Pulse 생리엔진 — POC·조건부 채택(비동기 악화예측·What-if).
+  # 'pulse' 프로파일: 기본 미기동(프로덕션 비활성 — 채택 게이트 충족 전). docs/01-plan/pulse-physiology-poc-2026-06.md
+  pulse-poc:
+    build:
+      context: ./services/pulse-poc
+      dockerfile: Dockerfile
+    image: pulse-poc:0.3
+    container_name: pulse-poc
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8300:8300"   # 내부 전용(신뢰경계) — twin-api는 http://pulse-poc:8300 으로 소비(배선은 별도)
+    networks: [twin-net]
+    mem_limit: 1g   # PyPulse 엔진 + pandas/numpy 임포트 + sim 버스트
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8300/health').status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    profiles: ["pulse"]
+
+networks:
+  twin-net:
+    driver: bridge
+
+volumes:
+  twin_pgdata:
+  twin_redisdata:

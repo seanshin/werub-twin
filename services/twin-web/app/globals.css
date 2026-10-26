@@ -1,0 +1,281 @@
+/* ============================================================================
+   의무기록형 UX — 디자인 시스템 토큰 & 컴포넌트 레이어 (P0)
+   설계서: docs/02-design/features/ux-medical-record-redesign.design.md
+   원칙: 토큰 단일화 · 출처 시각언어(원자료/AI/파생/비검증/가정) · 접근성(AA)
+   ========================================================================== */
+
+:root {
+  /* ── 표면(Surface) ── */
+  --bg:            #0a0e1c;
+  --bg-elev:       #0e1330;
+  --card:          #141a33;
+  --card-2:        #182040;
+  --el:            #0f1426;
+  --border:        #232a45;
+  --border-strong: #303a5e;
+
+  /* ── 텍스트 ── */
+  --fg:    #eef1f8;
+  --fg-2:  #9aa3bd;
+  --fg-3:  #69718e;
+
+  /* ── 위험/의미(Semantic) ── */
+  --risk-high: #f87171;  --risk-high-bg: rgba(248,113,113,.12); --risk-high-bd: rgba(248,113,113,.38);
+  --risk-med:  #fbbf24;  --risk-med-bg:  rgba(251,191,36,.12);  --risk-med-bd:  rgba(251,191,36,.36);
+  --risk-low:  #34d399;  --risk-low-bg:  rgba(52,211,153,.12);  --risk-low-bd:  rgba(52,211,153,.34);
+  --ok:   #34d399;
+  --warn: #fbbf24;
+  --err:  #f87171;
+  --link: #60a5fa;
+
+  /* ── 출처(Provenance) ── */
+  --ai:    #a78bfa;  --ai-bg: rgba(167,139,250,.10); --ai-bd: rgba(167,139,250,.45);
+
+  /* ── 타이포 ── */
+  --font: "Inter", "Pretendard", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --t-display: 700 28px/34px var(--font);
+  --t-h1: 600 20px/28px var(--font);
+  --t-h2: 600 15px/22px var(--font);
+  --t-body: 400 14px/20px var(--font);
+  --t-cap: 400 12px/16px var(--font);
+
+  /* ── 간격/모서리/그림자 ── */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --r-chip: 8px; --r-card: 14px; --r-pill: 999px;
+  --sh-card: 0 1px 2px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.02) inset;
+  --sh-pop:  0 12px 32px rgba(0,0,0,.55), 0 1px 0 rgba(255,255,255,.04) inset;
+  --sh-ring: 0 0 0 3px rgba(96,165,250,.45);
+
+  /* ── 모션 ── */
+  --motion-fast: 120ms;
+  --motion: 200ms;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+
+/* ============================================================================
+   라이트 임상 테마(.tw-light) — 실제 EMR/의무기록 지향. 신규 UX 페이지에 적용.
+   AA 대비(흰 배경 기준) 충족. 옛 다크 페이지는 :root 기본값 유지(무회귀).
+   ========================================================================== */
+.tw-light {
+  --bg:            #eef1f6;
+  --bg-elev:       #ffffff;
+  --card:          #ffffff;
+  --card-2:        #fbfcfe;
+  --el:            #f1f4f9;
+  --border:        #e2e7ef;
+  --border-strong: #cbd3e0;
+
+  --fg:    #161d2b;   /* 13:1 */
+  --fg-2:  #4d586b;   /* 7.4:1 */
+  --fg-3:  #79839a;   /* 4.6:1 */
+
+  --risk-high: #dc2626; --risk-high-bg: rgba(220,38,38,.08);  --risk-high-bd: rgba(220,38,38,.32);
+  --risk-med:  #b45309; --risk-med-bg:  rgba(180,83,9,.09);   --risk-med-bd:  rgba(180,83,9,.30);
+  --risk-low:  #15803d; --risk-low-bg:  rgba(21,128,61,.09);  --risk-low-bd:  rgba(21,128,61,.28);
+  --ok:   #15803d;
+  --warn: #b45309;
+  --err:  #dc2626;
+  --link: #2563eb;
+
+  --ai: #7c3aed; --ai-bg: rgba(124,58,237,.07); --ai-bd: rgba(124,58,237,.34);
+
+  --sh-card: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  --sh-pop:  0 16px 40px rgba(16,24,40,.16);
+  --sh-ring: 0 0 0 3px rgba(37,99,235,.35);
+
+  min-height: 100vh;
+  color: var(--fg);
+  background:
+    radial-gradient(900px 480px at 88% -6%, rgba(124,58,237,.05), transparent 60%),
+    radial-gradient(1000px 520px at -4% 0%, rgba(37,99,235,.05), transparent 55%),
+    var(--bg);
+}
+/* 라이트에서 카드 상단 미세 광택 제거(평평한 임상 카드) */
+.tw-light .tw-card { background: var(--card); }
+/* 스켈레톤 시머는 라이트에서 어두운 스윕으로 */
+.tw-light .tw-skel::after { background: linear-gradient(90deg, transparent, rgba(16,24,40,.05), transparent); }
+.tw-light ::selection { background: rgba(37,99,235,.18); }
+
+/* ── 출처별 레벨 매핑(data-level / data-tier) ── */
+[data-level="high"] { --lvl: var(--risk-high); --lvl-bg: var(--risk-high-bg); --lvl-bd: var(--risk-high-bd); }
+[data-level="med"]  { --lvl: var(--risk-med);  --lvl-bg: var(--risk-med-bg);  --lvl-bd: var(--risk-med-bd); }
+[data-level="low"]  { --lvl: var(--risk-low);  --lvl-bg: var(--risk-low-bg);  --lvl-bd: var(--risk-low-bd); }
+[data-level="none"] { --lvl: var(--fg-3);      --lvl-bg: transparent;         --lvl-bd: var(--border); }
+
+/* ============================ 베이스 ============================ */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 192px; }  /* sticky 네비+표지+탭 보정(앵커 점프) */
+body {
+  margin: 0;
+  font: var(--t-body);
+  color: var(--fg);
+  background:
+    radial-gradient(900px 500px at 88% -8%, rgba(167,139,250,.07), transparent 60%),
+    radial-gradient(1100px 600px at 0% 0%, rgba(96,165,250,.06), transparent 55%),
+    var(--bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: rgba(96,165,250,.32); }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* 스크롤바(세련) */
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; border: 3px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: #3c477083; background-clip: content-box; }
+
+/* 포커스 링(접근성+폴리시) */
+:where(button, a, [role="tab"], [role="button"], input, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--sh-ring);
+  border-radius: 10px;
+}
+
+/* ============================ Card ============================ */
+.tw-card {
+  background: linear-gradient(180deg, var(--card-2), var(--card));
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  box-shadow: var(--sh-card);
+  padding: var(--sp-4);
+}
+.tw-card__title { font: var(--t-h2); color: var(--fg); margin: 0 0 var(--sp-3); letter-spacing: .2px; display: flex; align-items: center; gap: var(--sp-2); }
+.tw-card--ai        { border-left: 3px solid var(--ai-bd); background: linear-gradient(180deg, var(--ai-bg), var(--card)); }
+.tw-card--derived   { border-style: dashed; border-color: var(--border-strong); }
+.tw-card--unverified{ border-style: dashed; opacity: .82; }
+.tw-card--unverified::after {
+  content: "참고"; position: absolute; inset: auto 14px 12px auto;
+  font: var(--t-cap); letter-spacing: 3px; color: var(--fg-3); opacity: .4; pointer-events: none;
+}
+
+/* 상단 고정 면책 */
+.tw-disclaimer { font: var(--t-cap); color: var(--fg-3); display: flex; align-items: center; gap: 6px; margin-bottom: var(--sp-3); }
+.tw-disclaimer::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--ai); flex: none; }
+
+/* ============================ StatusChip ============================ */
+.tw-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 11px; border-radius: var(--r-chip);
+  background: var(--lvl-bg); border: 1px solid var(--lvl-bd);
+  color: var(--fg); font: var(--t-body); white-space: nowrap;
+  transition: transform var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease), background var(--motion-fast);
+}
+.tw-chip[data-level="none"] { background: transparent; color: var(--fg-2); }
+button.tw-chip { cursor: pointer; }
+button.tw-chip:hover { transform: translateY(-1px); box-shadow: var(--sh-card); background: color-mix(in srgb, var(--lvl-bg) 60%, var(--card-2)); }
+.tw-chip__ico { font-size: 14px; opacity: .9; line-height: 1; }
+.tw-chip__lbl { color: var(--fg-2); }
+.tw-chip__val { color: var(--lvl); font-weight: 600; }
+.tw-chip__dot { width: 9px; height: 9px; border-radius: 999px; flex: none; }
+/* 색맹 안전: 형태로도 레벨 구분 (high=채움/med=반/low=빔) */
+[data-level="high"] .tw-chip__dot { background: var(--lvl); box-shadow: 0 0 0 1px var(--lvl-bd); }
+[data-level="med"]  .tw-chip__dot { background: linear-gradient(90deg, var(--lvl) 50%, transparent 50%); box-shadow: 0 0 0 1px var(--lvl); }
+[data-level="low"]  .tw-chip__dot { background: transparent; box-shadow: 0 0 0 1.5px var(--lvl) inset; }
+.tw-chip__tag { font: var(--t-cap); padding: 1px 6px; border-radius: 999px; background: rgba(255,255,255,.04); color: var(--fg-3); }
+
+/* ============================ Badge(출처) ============================ */
+.tw-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font: 600 11px/14px var(--font); letter-spacing: .3px;
+  padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--fg-2);
+}
+.tw-badge--ai        { color: var(--ai); border-color: var(--ai-bd); background: var(--ai-bg); }
+.tw-badge--derived   { color: var(--fg-2); border-style: dashed; }
+.tw-badge--unverified{ color: var(--warn); border-color: var(--risk-med-bd); }
+.tw-badge--his       { color: var(--fg-3); }
+.tw-badge__dot { width: 5px; height: 5px; border-radius: 999px; background: currentColor; }
+
+/* ============================ TabBar ============================ */
+.tw-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+.tw-tabs::-webkit-scrollbar { display: none; }
+.tw-tab {
+  position: relative; appearance: none; background: none; border: 0;
+  color: var(--fg-2); font: var(--t-h2); font-weight: 500;
+  padding: 11px 14px; cursor: pointer; white-space: nowrap;
+  transition: color var(--motion-fast) var(--ease);
+}
+.tw-tab:hover { color: var(--fg); }
+.tw-tab[aria-selected="true"] { color: var(--fg); }
+.tw-tab__line { position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--link), var(--ai)); transform: scaleX(0); transform-origin: center; transition: transform var(--motion) var(--ease); }
+.tw-tab[aria-selected="true"] .tw-tab__line { transform: scaleX(1); }
+.tw-tab__badge { margin-left: 6px; font: 600 10px/1 var(--font); padding: 2px 5px; border-radius: 999px; background: var(--risk-high-bg); color: var(--risk-high); border: 1px solid var(--risk-high-bd); }
+
+/* ============================ RiskGauge ============================ */
+.tw-gauge { display: grid; gap: 8px; }
+.tw-gauge__head { display: flex; align-items: baseline; gap: 10px; }
+.tw-gauge__val { font: var(--t-display); font-size: 30px; color: var(--lvl); line-height: 1; }
+.tw-gauge__unit { font: var(--t-body); color: var(--fg-3); }
+.tw-gauge__cat { margin-left: auto; font: var(--t-cap); padding: 3px 9px; border-radius: 999px; background: var(--lvl-bg); color: var(--lvl); border: 1px solid var(--lvl-bd); }
+.tw-gauge__track {
+  position: relative; height: 9px; border-radius: 999px; overflow: hidden;
+  background: linear-gradient(90deg, var(--risk-low-bg), var(--risk-med-bg) 55%, var(--risk-high-bg));
+  border: 1px solid var(--border);
+}
+.tw-gauge__track--unverified { background-image: repeating-linear-gradient(45deg, transparent, transparent 5px, rgba(255,255,255,.03) 5px, rgba(255,255,255,.03) 10px); }
+.tw-gauge__fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, color-mix(in srgb, var(--lvl) 70%, transparent), var(--lvl)); box-shadow: 0 0 12px -2px var(--lvl); transition: width var(--motion) var(--ease); }
+.tw-gauge__mark { position: absolute; top: -3px; width: 2px; height: 15px; background: var(--fg); border-radius: 2px; box-shadow: 0 0 0 2px var(--bg); transition: left var(--motion) var(--ease); }
+.tw-gauge__scale { display: flex; justify-content: space-between; font: var(--t-cap); color: var(--fg-3); }
+
+/* ============================ Skeleton ============================ */
+.tw-skel { position: relative; overflow: hidden; background: var(--el); border-radius: 8px; }
+.tw-skel::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.06), transparent); animation: tw-shimmer 1.4s infinite; }
+@keyframes tw-shimmer { 100% { transform: translateX(100%); } }
+
+/* ============================ EmptyState ============================ */
+.tw-empty { display: grid; place-items: center; gap: 8px; text-align: center; padding: var(--sp-6) var(--sp-4); color: var(--fg-2); }
+.tw-empty__ico { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--el); border: 1px solid var(--border); font-size: 19px; }
+.tw-empty--gate .tw-empty__ico { color: var(--warn); border-color: var(--risk-med-bd); }
+.tw-empty--error .tw-empty__ico { color: var(--err); border-color: var(--risk-high-bd); }
+.tw-empty__title { font: var(--t-h2); color: var(--fg); }
+.tw-empty__desc { font: var(--t-cap); color: var(--fg-3); max-width: 320px; }
+.tw-empty__action { margin-top: 6px; }
+
+/* ============================ Button ============================ */
+.tw-btn { appearance: none; cursor: pointer; font: var(--t-body); font-weight: 600; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--el); color: var(--fg); transition: transform var(--motion-fast) var(--ease), background var(--motion-fast), border-color var(--motion-fast); }
+.tw-btn:hover { background: var(--card-2); border-color: var(--link); }
+.tw-btn:active { transform: translateY(1px); }
+.tw-btn--primary { background: linear-gradient(180deg, #2f6bff, #2457e6); border-color: transparent; }
+.tw-btn--primary:hover { background: linear-gradient(180deg, #3b76ff, #2f5ff0); }
+.tw-btn--ghost { background: transparent; }
+.tw-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ============================ Sparkline ============================ */
+.tw-spark { display: inline-block; vertical-align: middle; }
+.tw-spark__path { fill: none; stroke: var(--lvl); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tw-spark__area { fill: var(--lvl-bg); }
+
+/* ── 알림 펄스 ── */
+.tw-pulse { animation: tw-pulse 1.6s var(--ease) infinite; }
+@keyframes tw-pulse { 0%,100% { box-shadow: 0 0 0 0 var(--risk-high-bd); } 50% { box-shadow: 0 0 0 5px transparent; } }
+
+/* ── reduced-motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+
+/* ============================ 차트 본문 + 우측 인사이트 레일(§3.2) ============================ */
+.tw-chart-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; max-width: 1100px; margin: 0 auto; padding: 18px 20px 80px; align-items: start; }
+.tw-rail { position: sticky; top: 184px; display: grid; gap: 12px; }
+@media (max-width: 960px) {
+  .tw-chart-grid { grid-template-columns: 1fr; }
+  .tw-rail { position: static; order: -1; }   /* 모바일: 인사이트·추천을 본문 위로 */
+}
+
+/* ============================ 접근성: Skip link ============================ */
+.tw-skip { position: fixed; left: 12px; top: -60px; z-index: 100; padding: 10px 14px; border-radius: 10px;
+  background: var(--link); color: #04122e; font: 600 13px var(--font); transition: top var(--motion) var(--ease); }
+.tw-skip:focus { top: 12px; outline: none; box-shadow: var(--sh-pop); }
+
+/* ============================ 반응형 ============================ */
+/* 회진 태블릿 — 표지 압축 */
+@media (max-width: 1024px) {
+  .tw-card { padding: var(--sp-3); }
+}
+/* 조회 모바일 — 디스플레이 타이포 축소, 3D 보조 시각화 숨김(텍스트 대시보드 우선) */
+@media (max-width: 640px) {
+  :root { --t-display: 700 22px/28px var(--font); --t-h1: 600 18px/24px var(--font); }
+  html { scroll-padding-top: 232px; }
+  .tw-3d-optional { display: none; }   /* 3D는 데스크톱/태블릿 opt-in, 모바일은 텍스트 폴백 */
+}

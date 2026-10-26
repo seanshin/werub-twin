@@ -1,0 +1,158 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# 액션 JS 런타임을 Node 24로 opt-in (2026-06-16 강제 전환 대비, 버전 무관 안전 방식).
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: twin-api 테스트·커버리지
+    runs-on: [self-hosted, werub-prod]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: 의존성 설치
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r services/twin/requirements-dev.txt
+      - name: Lint (ruff) — 게이트
+        run: ruff check services/twin/twin services/twin/tests
+      - name: 규제·최상위 문서 stale 검증 — 게이트 (코드=SSOT)
+        run: |
+          python scripts/check_regulatory_docs.py --selftest
+          python scripts/check_regulatory_docs.py
+      - name: 테스트 + 커버리지 (sqlite·fakeredis, 외부 의존 없음)
+        working-directory: services/twin
+        run: python -m pytest --cov=twin --cov-report=term-missing --cov-report=xml --cov-fail-under=45
+      - name: 커버리지 아티팩트
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-xml
+          path: services/twin/coverage.xml
+
+  migrations:
+    name: Alembic 마이그레이션 검증 (Postgres)
+    runs-on: [self-hosted, werub-prod]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: twin
+          POSTGRES_PASSWORD: CHANGE_ME
+          POSTGRES_DB: twin
+        ports: ["5434:5432"]
+        options: >-
+          --health-cmd "pg_isready -U twin"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TWIN_DATABASE_URL: postgresql+psycopg://twin:CHANGE_ME@localhost:5434/twin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: 의존성 설치
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r services/twin/requirements.txt
+      - name: upgrade → downgrade → upgrade 라운드트립 (0001~0003 정합)
+        working-directory: services/twin
+        run: |
+          alembic upgrade head
+          alembic downgrade base
+          alembic upgrade head
+
+  web-test-build:
+    name: twin-web 테스트·빌드
+    runs-on: [self-hosted, werub-prod]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"           # vite7(≥20.19/22.12)·Dockerfile node:22 정합
+          cache: npm
+          cache-dependency-path: services/twin-web/package-lock.json
+      - name: 설치 (lockfile 고정)
+        working-directory: services/twin-web
+        run: npm ci
+      - name: 유닛 테스트 (Vitest)
+        working-directory: services/twin-web
+        run: npm test
+      - name: 빌드 (Next standalone)
+        working-directory: services/twin-web
+        run: npm run build
+        env:
+          TWIN_API_INTERNAL: http://twin-api:8200
+
+  security:
+    name: 의존성 CVE 스캔 (pip-audit)
+    runs-on: [self-hosted, werub-prod]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"      # 프로덕션 컨테이너와 동일(핀 해석). 호스트 3.14는 핀 미해결.
+          cache: pip
+      - name: pip-audit 설치
+        run: python -m pip install --upgrade pip pip-audit==2.10.1
+      # 핀 의존성 트리 CVE 스캔 — 신규 취약점 발견 시 CI red(starlette류 웹노출 재유입 차단).
+      # 무시: protobuf transitive(ortools) — 비신뢰 protobuf 미파싱, 저위험으로 문서화 수용.
+      #       setuptools(PYSEC-2026-3447) — sdist 빌드 전용 벡터·업스트림 상한으로 상향 불가(§3.3).
+      #       근거: docs/03-analysis/dependency-cve-audit.analysis.md §3. 신규 CVE는 그대로 게이트됨.
+      - name: 핀 의존성 CVE 스캔 (게이트)
+        run: |
+          pip-audit -r services/twin/requirements.txt --progress-spinner off \
+            --ignore-vuln CVE-2025-4565 \
+            --ignore-vuln CVE-2026-0994 \
+            --ignore-vuln PYSEC-2026-3447
+
+  pulse-image-scan:
+    name: Pulse 컨테이너 CVE 스캔 (trivy)
+    runs-on: [self-hosted, werub-prod]
+    steps:
+      - uses: actions/checkout@v4
+      # POC·프로파일 게이트 서비스 — pulse-poc 변경 시에만 무거운 이미지 빌드/스캔 수행.
+      - uses: dorny/paths-filter@v3
+        id: changes
+        with:
+          filters: |
+            pulse:
+              - 'services/pulse-poc/**'
+              - '.github/workflows/ci.yml'
+      - name: Pulse POC 이미지 빌드
+        if: steps.changes.outputs.pulse == 'true'
+        run: docker build -t pulse-poc:ci services/pulse-poc
+      # 자체호스트 러너는 /usr/local/bin 쓰기 권한이 없다(sudo 없음) → 워크스페이스 로컬에 설치.
+      - name: trivy 설치
+        if: steps.changes.outputs.pulse == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      # 게이트: fixable CRITICAL만 red(--ignore-unfixed). 잔여 13 CRIT=Debian 미패치(베이스 이미지)는 제외 —
+      # 래퍼 apt 업그레이드 하드닝(SOUP-18·FMEA F18)이 제거한 fixable CVE 재유입(예: apt 업그레이드 삭제)을 차단.
+      - name: trivy 이미지 스캔 — fixable CRITICAL 게이트
+        if: steps.changes.outputs.pulse == 'true'
+        run: |
+          trivy image --scanners vuln --severity CRITICAL --ignore-unfixed \
+            --exit-code 1 --no-progress --timeout 10m pulse-poc:ci
+      # 참고용 전체 리포트(CRITICAL+HIGH, 비게이트) — 잔여 추세 가시화.
+      - name: trivy 전체 리포트 (비게이트)
+        if: steps.changes.outputs.pulse == 'true'
+        run: |
+          trivy image --scanners vuln --severity CRITICAL,HIGH --no-progress \
+            --timeout 10m --exit-code 0 pulse-poc:ci

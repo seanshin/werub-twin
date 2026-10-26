@@ -1,0 +1,407 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:7c2f9a10-5e3b-4d6a-9f12-twin1140sbom01",
+  "version": 2,
+  "metadata": {
+    "timestamp": "2026-08-26T00:00:00Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "tools": [
+      {
+        "vendor": "twin-project",
+        "name": "manual-cyclonedx-authoring",
+        "version": "1.0",
+        "description": "requirements.txt 핀 고정분에서 직접 작성(빌드환경 cyclonedx 도구 미가용). 직접 핀 의존성만 포함(전이 의존이라도 명시 핀된 fhir_core 포함) — 그 외 전이 의존성은 sbom.md 참조."
+      }
+    ],
+    "component": {
+      "type": "application",
+      "bom-ref": "twin-api",
+      "name": "medical-digital-twin",
+      "version": "1.14.0",
+      "description": "메디컬 디지털 트윈 — 분리형 의사결정 보조 SaMD(예비 Class A). FastAPI+SimPy, HIS/PACS/AI 소비, PHI 비저장.",
+      "licenses": [
+        {
+          "license": {
+            "id": "Proprietary"
+          }
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "fastapi",
+      "name": "fastapi",
+      "version": "0.137.1",
+      "purl": "pkg:pypi/fastapi@0.137.1",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "description": "API 프레임워크(검증·OpenAPI). starlette 0.41.3 7 CVE 해소 위해 0.115.6→0.137.1 상향."
+    },
+    {
+      "type": "library",
+      "bom-ref": "starlette",
+      "name": "starlette",
+      "version": "1.3.1",
+      "purl": "pkg:pypi/starlette@1.3.1",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "description": "ASGI 프레임워크(라우팅·멀티파트). 명시 핀 — 0.41.3의 7 CVE fix 버전."
+    },
+    {
+      "type": "library",
+      "bom-ref": "uvicorn",
+      "name": "uvicorn",
+      "version": "0.34.0",
+      "purl": "pkg:pypi/uvicorn@0.34.0?extras=standard",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "description": "ASGI 서버. 내부 바인딩(127.0.0.1), nginx 앞단."
+    },
+    {
+      "type": "library",
+      "bom-ref": "pydantic",
+      "name": "pydantic",
+      "version": "2.11.10",
+      "purl": "pkg:pypi/pydantic@2.11.10",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "description": "입출력 스키마 검증(V2). 2.10.4→2.11.10: mcp 1.28.1 py3.12 요구(pydantic≥2.11)·전체스위트 무회귀 실증."
+    },
+    {
+      "type": "library",
+      "bom-ref": "pydantic-settings",
+      "name": "pydantic-settings",
+      "version": "2.7.1",
+      "purl": "pkg:pypi/pydantic-settings@2.7.1",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "description": "설정 로드. 비밀=.env(메모리 미저장)."
+    },
+    {
+      "type": "library",
+      "bom-ref": "sqlalchemy",
+      "name": "SQLAlchemy",
+      "version": "2.0.36",
+      "purl": "pkg:pypi/sqlalchemy@2.0.36",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "description": "ORM. 파라미터 바인딩으로 SQL 주입 통제."
+    },
+    {
+      "type": "library",
+      "bom-ref": "psycopg",
+      "name": "psycopg",
+      "version": "3.2.3",
+      "purl": "pkg:pypi/psycopg@3.2.3?extras=binary",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-only"
+          }
+        }
+      ],
+      "description": "Postgres 드라이버. 내부망 DB."
+    },
+    {
+      "type": "library",
+      "bom-ref": "redis",
+      "name": "redis",
+      "version": "5.2.1",
+      "purl": "pkg:pypi/redis@5.2.1",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "description": "캐시·잡큐·SSE 버전키. 내부망·TTL."
+    },
+    {
+      "type": "library",
+      "bom-ref": "httpx",
+      "name": "httpx",
+      "version": "0.28.1",
+      "purl": "pkg:pypi/httpx@0.28.1",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "description": "외부 HTTP 클라이언트(HIS·AI·Orthanc). 타임아웃·서킷브레이커·HMAC."
+    },
+    {
+      "type": "library",
+      "bom-ref": "simpy",
+      "name": "simpy",
+      "version": "4.1.1",
+      "purl": "pkg:pypi/simpy@4.1.1",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "description": "DES 시뮬(운영 트윈). horizon/arrival 입력 상한 통제."
+    },
+    {
+      "type": "library",
+      "bom-ref": "numpy",
+      "name": "numpy",
+      "version": "2.2.1",
+      "purl": "pkg:pypi/numpy@2.2.1",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "description": "수치(forecast·prognostic·drift·위험). 수치 견고성 테스트."
+    },
+    {
+      "type": "library",
+      "bom-ref": "apscheduler",
+      "name": "APScheduler",
+      "version": "3.11.0",
+      "purl": "pkg:pypi/apscheduler@3.11.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "description": "워커 잡 스케줄(인제스트·forecast·drift·브리핑). enabled 플래그·예외격리."
+    },
+    {
+      "type": "library",
+      "bom-ref": "alembic",
+      "name": "alembic",
+      "version": "1.14.0",
+      "purl": "pkg:pypi/alembic@1.14.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "description": "DB 마이그레이션. CI 라운드트립 검증."
+    },
+    {
+      "type": "library",
+      "bom-ref": "neurokit2",
+      "name": "neurokit2",
+      "version": "0.2.13",
+      "purl": "pkg:pypi/neurokit2@0.2.13",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "description": "생리 ECG/PPG(0D 아바타·R3 ECG). 워커 한정 lazy import. scipy 의존."
+    },
+    {
+      "type": "library",
+      "bom-ref": "apprise",
+      "name": "apprise",
+      "version": "1.9.3",
+      "purl": "pkg:pypi/apprise@1.9.3",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        }
+      ],
+      "description": "알림 다채널 전송. TWIN_CH_ 한정·URL 스킴검증(비밀 deref 차단)."
+    },
+    {
+      "type": "library",
+      "bom-ref": "ortools",
+      "name": "ortools",
+      "version": "9.11.4210",
+      "purl": "pkg:pypi/ortools@9.11.4210",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "description": "OR-Tools CP-SAT(OR 스케줄). 워커 한정·모델크기 상한. protobuf 전이 의존(수용 잔여위험 — vulnerabilities 참조)."
+    },
+    {
+      "type": "library",
+      "bom-ref": "dicom2nifti",
+      "name": "dicom2nifti",
+      "version": "2.6.1",
+      "purl": "pkg:pypi/dicom2nifti@2.6.1",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "description": "DICOM→NIfTI(영상 메시 스테이징). 전 슬라이스 동시로드 OOM 이력 → lean 경로 대체."
+    },
+    {
+      "type": "library",
+      "bom-ref": "mcp",
+      "name": "mcp",
+      "version": "1.28.1",
+      "purl": "pkg:pypi/mcp@1.28.1",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "description": "MCP-FHIR 질의 서버(SOUP-19). 읽기 표면을 Model Context Protocol 도구로 노출. mcp_enabled off 기본 → /mcp 미마운트. 전이 의존(cryptography·pyjwt·sse-starlette 등)은 pip-audit 게이트 커버(직접의존 SBOM 정책은 §2 유지)."
+    },
+    {
+      "type": "library",
+      "bom-ref": "fhir.resources",
+      "name": "fhir.resources",
+      "version": "8.3.0",
+      "purl": "pkg:pypi/fhir.resources@8.3.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "description": "FHIR writeback POST 전 R4B 구조 검증(SOUP-20·fail-closed). 전이 의존 fhir_core 1.1.9(pydantic<3,>=2.7.4 — 핀 2.11.10 충족). 코드값 바인딩 비강제(구조·필수 중심)."
+    },
+    {
+      "type": "library",
+      "name": "fhir_core",
+      "version": "1.1.10",
+      "purl": "pkg:pypi/fhir-core@1.1.10",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "description": "fhir.resources 전이 의존 — 명시 핀(SOUP-20·검증기 무력화 방지, 2026-07-30)"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "bom-ref": "vuln-protobuf-transitive",
+      "id": "CVE-2025-4565",
+      "source": {
+        "name": "NVD"
+      },
+      "ratings": [
+        {
+          "severity": "low",
+          "method": "other",
+          "justification": "비신뢰 protobuf 미파싱(내부 OR 최적화 전용)"
+        }
+      ],
+      "description": "protobuf 재귀파싱 DoS. ortools 전이 의존(~5.26). 트윈은 비신뢰 protobuf 입력 미처리 → 저위험 수용. ortools 상향 시 동반 해소(차기 무의존 작업).",
+      "affects": [
+        {
+          "ref": "ortools"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "CP-SAT 내부 직렬화만 사용, 외부 비신뢰 protobuf 미파싱. CI pip-audit --ignore-vuln로 명시 제외(신규 CVE는 게이트 유지)."
+      }
+    },
+    {
+      "bom-ref": "vuln-protobuf-transitive-2",
+      "id": "CVE-2026-0994",
+      "source": {
+        "name": "NVD"
+      },
+      "ratings": [
+        {
+          "severity": "low",
+          "method": "other",
+          "justification": "비신뢰 protobuf 미파싱"
+        }
+      ],
+      "description": "protobuf 취약점(ortools 전이). 위와 동일 수용 근거.",
+      "affects": [
+        {
+          "ref": "ortools"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable"
+      }
+    }
+  ]
+}
