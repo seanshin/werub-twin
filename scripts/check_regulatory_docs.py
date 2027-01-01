@@ -17,6 +17,7 @@
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -210,6 +211,40 @@ def check_version_header(fail: Fail) -> None:
                          f"{mv.group(1)}(릴리즈 항목 누락)"))
 
 
+def _sbom_problems(sbom_text: str, req_text: str) -> list[str]:
+    """SBOM을 requirements.txt 핀과 대조해 문제를 돌려준다(자기검증은 합성 입력으로 호출)."""
+    try:
+        bom = json.loads(sbom_text)
+    except ValueError as e:
+        return [f"JSON 파싱 실패({e})"]
+    problems = []
+    if not re.fullmatch(r"urn:uuid:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}",
+                        str(bom.get("serialNumber"))):
+        problems.append("serialNumber가 UUID 형식이 아님(CycloneDX 스키마 위반)")
+
+    def norm(name: str) -> str:
+        return re.sub(r"[-_.]+", "-", name).lower()
+
+    pins = {norm(m[1]): m[2] for m in
+            re.finditer(r"^([\w.-]+)(?:\[[^\]]*\])?==([^\s;#]+)", req_text, re.MULTILINE)}
+    listed = {norm(c["name"]): c.get("version") for c in bom.get("components", [])}
+    for name in sorted(pins.keys() | listed.keys()):
+        if pins.get(name) != listed.get(name):
+            problems.append(f"{name}: requirements.txt {pins.get(name, '없음')} ≠ "
+                            f"SBOM {listed.get(name, '없음')}")
+    return problems
+
+
+def check_sbom(fail: Fail) -> None:
+    """SBOM 컴포넌트가 requirements.txt 핀과 1:1로 일치하는지 검사.
+
+    **왜**: v1.20.79에서 명시 핀 `fhir_core`가 SBOM에 빠진 것을 사람이 찾았다. 핀만 올리고
+    SBOM을 잊는 같은 누락을 CI에서 잡는다. 스키마 전체 검증은 cyclonedx-cli 몫(sbom.md §1)."""
+    sbom = ROOT / "docs" / "05-regulatory" / "sbom.cyclonedx.json"
+    for msg in _sbom_problems(_read(sbom), _read(TWIN.parent / "requirements.txt")):
+        fail.append((sbom.relative_to(ROOT), 0, msg))
+
+
 def _selftest() -> int:
     """각 검사 규칙이 합성 stale을 실제로 잡는지 검증(스크립트 건전성 보증).
 
@@ -266,6 +301,15 @@ def _selftest() -> int:
     expect(not _stale((1, 20, 76), (1, 20, 79)), "예산 내 통과(3 패치)")
     expect(_stale((1, 19, 0), (1, 20, 0)), "마이너 상승 → stale")
 
+    # SBOM 규칙: 정합 입력은 통과하고, 버전 차이·누락·잘못된 일련번호는 각각 잡아야
+    def _bom(version: str, serial: str = "urn:uuid:00000000-0000-4000-8000-000000000000") -> str:
+        return json.dumps({"serialNumber": serial,
+                           "components": [{"name": "fhir_core", "version": version}]})
+    expect(_sbom_problems(_bom("1.1"), "fhir-core==1.1  # 주석\n") == [], "SBOM 정합 통과(음성)")
+    expect(len(_sbom_problems(_bom("1.0"), "fhir-core==1.1\n")) == 1, "SBOM 버전 차이 탐지")
+    expect(len(_sbom_problems(_bom("1.1"), "fhir-core==1.1\nmcp[cli]==2.0\n")) == 1, "SBOM 누락 탐지")
+    expect(len(_sbom_problems(_bom("1.1", "urn:uuid:x"), "fhir-core==1.1\n")) == 1, "SBOM 일련번호 탐지")
+
     print(f"자기검증: {checks - fails}/{checks} 통과")
     return 0 if fails == 0 else 1
 
@@ -279,6 +323,7 @@ def main() -> int:
     check_fmea_count(fail)
     check_ai_circuit(fail)
     check_model_catalog(fail)
+    check_sbom(fail)
     check_doc_version_drift(fail)
     check_version_header(fail)
 

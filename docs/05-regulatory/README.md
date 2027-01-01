@@ -7,7 +7,7 @@
 ## 산출물
 | 문서 | 내용 | 근거 |
 |---|---|---|
-| [sbom.cyclonedx.json](sbom.cyclonedx.json) + [sbom.md](sbom.md) | SBOM(CycloneDX 1.5) — 직접 의존 17개·PURL·라이선스·CVE | IEC 62304 §8 형상관리 |
+| [sbom.cyclonedx.json](sbom.cyclonedx.json) + [sbom.md](sbom.md) | SBOM(CycloneDX 1.5) — 핀 고정 의존 20개·PURL·라이선스·CVE | IEC 62304 §8 형상관리 |
 | [soup-requirements.md](soup-requirements.md) | SOUP **20개**(SOUP-01~20)+**외부 LLM 모델 원장 3**(SOUP-L1~L3·§12 부분품) 기능/성능 요구·이상모니터 | §8.1.2 |
 | [vnv-protocol.md](vnv-protocol.md) | V&V 프로토콜 — **S1~S10**(S10=LLM [표6] 성능검증) 합격기준·검증/확인/회귀 | §5.5–5.7 |
 | [fmea-worksheet.md](fmea-worksheet.md) | FMEA — **26 고장모드**(F1~F15 기본·F16~F19 Pulse·**F20~F26 LLM 위해 [표7] 7종**)·S/O/D·RPN·잔여위험. ⚠️조치 필요 2건(F23·F24) | ISO 14971 + 식약처 LLM 가이드라인 |

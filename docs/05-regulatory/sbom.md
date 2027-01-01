@@ -6,7 +6,7 @@
 ## 1. 범위·방법
 - **포함**: 트윈 프로덕션 런타임 **핀 고정 의존성 20개**(requirements.txt — 전이 의존이라도 명시 핀된 `fhir_core` 포함). 각 컴포넌트=이름·버전·PURL(`pkg:pypi/...`)·라이선스·용도·통제.
 - **방법**: 빌드환경에 CycloneDX 자동도구(`cyclonedx-py`) 미가용 + 로컬 .venv 핀 미해결([[project-local-test-env]]) → requirements.txt 핀에서 **직접 작성**. 버전은 핀과 1:1 일치(날조 없음).
-- **형식 검증**: `python3 -c "import json; json.load(...)"` 파싱 통과·**20 컴포넌트**·2 취약점 항목.
+- **형식 검증**: CycloneDX 1.5 공식 스키마 통과(2027-01-01)·**20 컴포넌트**·2 취약점 항목. 재확인은 `cyclonedx validate --input-file sbom.cyclonedx.json --input-version v1_5 --fail-on-errors`([cyclonedx-cli](https://github.com/CycloneDX/cyclonedx-cli)). 핀과의 1:1 일치는 CI `check_regulatory_docs.py`가 매번 대조.
 
 ## 2. 알려진 제약 (정직 표기)
 - **전이 의존성 원칙 미포함**(예외: **명시 핀된 것은 포함** — `fhir_core`는 안전 게이트 SOUP의 전이 의존이라 requirements.txt에 직접 핀했고 SBOM에도 등재). 완전한 전이 그래프(예: starlette→anyio, ortools→protobuf, neurokit2→scipy/pandas)는 빌드환경 `pip freeze`/락파일 또는 `cyclonedx-py environment`가 필요 — 로컬 핀 환경 게이트. **차기 무의존 보강**: CI 빌드 스테이지에서 `cyclonedx-py` 도입 시 전이 포함 자동생성.
