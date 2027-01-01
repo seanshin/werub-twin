@@ -1,23 +1,26 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:7c2f9a10-5e3b-4d6a-9f12-twin1140sbom01",
-  "version": 2,
+  "serialNumber": "urn:uuid:2febe01e-96c6-42de-9c17-915cc7be11b2",
+  "version": 3,
   "metadata": {
-    "timestamp": "2026-08-26T00:00:00Z",
+    "timestamp": "2027-01-01T00:00:00Z",
     "lifecycles": [
       {
         "phase": "build"
       }
     ],
-    "tools": [
-      {
-        "vendor": "twin-project",
-        "name": "manual-cyclonedx-authoring",
-        "version": "1.0",
-        "description": "requirements.txt 핀 고정분에서 직접 작성(빌드환경 cyclonedx 도구 미가용). 직접 핀 의존성만 포함(전이 의존이라도 명시 핀된 fhir_core 포함) — 그 외 전이 의존성은 sbom.md 참조."
-      }
-    ],
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "publisher": "twin-project",
+          "name": "manual-cyclonedx-authoring",
+          "version": "1.0",
+          "description": "requirements.txt 핀 고정분에서 직접 작성(빌드환경 cyclonedx 도구 미가용). 직접 핀 의존성만 포함(전이 의존이라도 명시 핀된 fhir_core 포함) — 그 외 전이 의존성은 sbom.md 참조."
+        }
+      ]
+    },
     "component": {
       "type": "application",
       "bom-ref": "twin-api",
@@ -27,7 +30,7 @@
       "licenses": [
         {
           "license": {
-            "id": "Proprietary"
+            "name": "Proprietary"
           }
         }
       ]
